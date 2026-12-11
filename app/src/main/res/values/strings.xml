@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Pilates</string>
+    <string name="brand_name">Core &amp; Calm</string>
+    <string name="welcome_title">Bedenin, senin ritmin.</string>
+    <string name="welcome_subtitle">Günde sadece 10–15 dakikada sana özel pilates planları.</string>
+    <string name="welcome_subtitletwo">Your Body Your Peace </string>
+    <string name="feature_no_equipment">No equipment</string>
+    <string name="feature_beginner">Beginner friendly</string>
+    <string name="feature_personal_plan">Plans made for you</string>
+    <string name="get_started">Get Started</string>
 </resources>
