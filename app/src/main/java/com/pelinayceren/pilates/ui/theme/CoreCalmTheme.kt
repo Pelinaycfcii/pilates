@@ -127,6 +127,8 @@ val Inter = FontFamily.Default       // metinler: sistemin varsayılan fontu (Ro
 // iOS'taki adlarla eşleşme yorumlarda belirtildi.
 private val CoreCalmTypography = Typography(
     // display — "Well done, Elif!", onboarding başlıkları
+    // hero — karşılama ve onboarding ekranlarının büyük başlığı
+    displayMedium  = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 38.sp, lineHeight = 48.sp),
     displaySmall   = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 32.sp, lineHeight = 38.sp),
     // headline — ekran başlıkları: "Discover", "Good morning, Elif"
     headlineMedium = TextStyle(fontFamily = Fraunces, fontWeight = FontWeight.Medium, fontSize = 26.sp, lineHeight = 32.sp),
@@ -185,6 +187,8 @@ object CoreCalmSize {
     val PlayerMainButton = 72.dp
     /** Oynatıcıdaki önceki/sonraki butonları */
     val PlayerSideButton = 48.dp
+    /** Küçük ikonlar (özellik maddeleri, etiketler) */
+    val IconSmall        = 18.dp
 }
 
 private val CoreCalmShapes = Shapes(
