@@ -8,4 +8,10 @@
     <string name="feature_beginner">Beginner friendly</string>
     <string name="feature_personal_plan">Plans made for you</string>
     <string name="get_started">Get Started</string>
+    <string name="name_title">What should we call you?</string>
+    <string name="name_helper">We\'ll use it to personalize your plan.</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name (optional)</string>
+    <string name="continue_label">Continue</string>
+    <string name="back">Back</string>
 </resources>

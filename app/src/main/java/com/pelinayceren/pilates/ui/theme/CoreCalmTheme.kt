@@ -179,6 +179,8 @@ object CoreCalmRadius {
 }
 
 object CoreCalmSize {
+    //val lg: Any
+
     /** Ana butonların yüksekliği (Start Workout, Continue, Done) */
     val ButtonHeight     = 56.dp
     /** En küçük dokunma alanı */
