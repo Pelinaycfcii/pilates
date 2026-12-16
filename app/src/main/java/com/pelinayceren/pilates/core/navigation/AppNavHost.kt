@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.core.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -8,15 +8,23 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsScreen
+import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsViewModel
+import com.pelinayceren.pilates.presentation.common.DiscoverScreen
+import com.pelinayceren.pilates.presentation.common.ProfileScreen
+import com.pelinayceren.pilates.presentation.common.ProgressScreen
+import com.pelinayceren.pilates.presentation.home.HomeScreen
 
 @Composable
 fun AppNavHost(
@@ -25,6 +33,8 @@ fun AppNavHost(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    val affirmationsViewModel: DailyAffirmationsViewModel = viewModel()
 
     // Alt menüde sadece bu 4 sekme görünecek
     val topLevelRoutes = listOf(
@@ -70,6 +80,7 @@ fun AppNavHost(
         AppNavHostContent(
             navController = navController,
             startDestination = PilatesRoutes.HOME,
+            affirmationsViewModel = affirmationsViewModel,
             modifier = Modifier.padding(contentPadding)
         )
     }
@@ -79,15 +90,21 @@ fun AppNavHost(
 fun AppNavHostContent(
     navController: NavHostController,
     startDestination: PilatesRoutes,
+    affirmationsViewModel: DailyAffirmationsViewModel,
     modifier: Modifier = Modifier
 ) {
+    val affirmationsUiState by affirmationsViewModel.uiState.collectAsState()
+
     NavHost(
         navController = navController,
         startDestination = startDestination.title,
         modifier = modifier
     ) {
+        // ?: null gelirse ekran çökmesin diye
         composable(route = PilatesRoutes.HOME.title) {
             HomeScreen(
+                todayAffirmation = affirmationsUiState.dailyAffirmation?.quote
+                    ?: "Aldığım her nefeste bedenim daha da güçleniyor.",
                 onAffirmationClick = {
                     navController.navigate(PilatesRoutes.DAILY_AFFIRMATIONS.title) {
                         launchSingleTop = true
@@ -100,7 +117,8 @@ fun AppNavHostContent(
         composable(route = PilatesRoutes.PROFILE.title) { ProfileScreen() }
         composable(route = PilatesRoutes.DAILY_AFFIRMATIONS.title) {
             DailyAffirmationsScreen(
-                onClose = { navController.popBackStack()}
+                onClose = { navController.popBackStack() },
+                viewModel = affirmationsViewModel
             )
         }
     }

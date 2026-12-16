@@ -1,5 +1,7 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.presentation.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,42 +11,43 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.Image
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pelinayceren.pilates.R
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
 
-import androidx.compose.foundation.lazy.LazyRow
-
-import androidx.compose.foundation.lazy.items
 private object PilatesHomeColors {
     val Background = Color(0xFFF7F3EC)
     val SurfaceCard = Color(0xFFFFFDFA)
@@ -56,34 +59,35 @@ private object PilatesHomeColors {
     val TextSecondary = Color(0xFF6E6875)
 }
 
-private fun turkishTimeGreeting(hour: Int): String = when (hour) {
-    in 5..11 -> "Günaydın"
-    in 12..16 -> "İyi günler"
-    in 17..21 -> "İyi akşamlar"
-    else -> "İyi geceler"
-}
-
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    userName: String = "Ceren",
+    viewModel: HomeViewModel = viewModel(),
     todayAffirmation: String = "Aldığım her nefeste bedenim daha da güçleniyor.",
-    onAffirmationClick: () -> Unit = {}
+    onAffirmationClick: () -> Unit = {},
+    onStartWorkoutClick: () -> Unit = {}
 ) {
-    val greeting = remember { turkishTimeGreeting(LocalTime.now().hour) }
-    val days = remember {
-        listOf(
-            "Pzt" to "1",
-            "Sal" to "2",
-            "Çar" to "3",
-            "Per" to "4",
-            "Cum" to "5",
-            "Cmt" to "6",
-            "Paz" to "7"
-        )
-    }
-    val completedDays = remember { setOf("Pzt", "Sal", "Çar", "Per") }
+    val uiState by viewModel.uiState.collectAsState()
 
+    HomeScreenContent(
+        uiState = uiState,
+        todayAffirmation = todayAffirmation,
+        onAffirmationClick = onAffirmationClick,
+        onStartWorkoutClick = onStartWorkoutClick,
+        onTargetAreaClick = { title -> viewModel.selectTargetArea(title) },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun HomeScreenContent(
+    uiState: HomeUiState,
+    todayAffirmation: String,
+    onAffirmationClick: () -> Unit,
+    onStartWorkoutClick: () -> Unit,
+    onTargetAreaClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -98,25 +102,27 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
+                    if (uiState.isLoading) CircularProgressIndicator() else {
+                        Text(
+                            text = "${uiState.greeting}, ${uiState.userName}",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = PilatesHomeColors.TextPrimary
+                        )
+                    }
+
                     Text(
-                        text = "$greeting, $userName",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = PilatesHomeColors.TextPrimary
-                    )
-                    Text(
-                        text = "28 günlük planın 5. günü",
+                        text = uiState.currentDayText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = PilatesHomeColors.TextSecondary
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = PilatesHomeColors.SandChip
+                    shape = RoundedCornerShape(50), color = PilatesHomeColors.SandChip
                 ) {
                     Text(
-                        text = "5 gün",
+                        text = uiState.streakBadgeText,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
                         color = PilatesHomeColors.TextPrimary,
@@ -132,16 +138,13 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                days.forEach { (dayName, dayNumber) ->
-                    val isCompleted = dayName in completedDays
-                    val isToday = dayName == "Cum"
-
+                uiState.weekDays.forEach { day ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = dayName,
+                            text = day.dayName,
                             style = MaterialTheme.typography.labelMedium,
                             color = PilatesHomeColors.TextSecondary
                         )
@@ -151,13 +154,13 @@ fun HomeScreen(
                                 .clip(CircleShape)
                                 .background(
                                     when {
-                                        isCompleted -> PilatesHomeColors.LavenderAccent
-                                        isToday -> PilatesHomeColors.SurfaceCard
+                                        day.isCompleted -> PilatesHomeColors.LavenderAccent
+                                        day.isToday -> PilatesHomeColors.SurfaceCard
                                         else -> PilatesHomeColors.SandChip
                                     }
                                 )
                                 .then(
-                                    if (isToday) {
+                                    if (day.isToday) {
                                         Modifier.border(
                                             width = 1.5.dp,
                                             color = PilatesHomeColors.DeepPlum,
@@ -166,15 +169,14 @@ fun HomeScreen(
                                     } else {
                                         Modifier
                                     }
-                                ),
-                            contentAlignment = Alignment.Center
+                                ), contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = if (isCompleted) "✓" else dayNumber,
+                                text = if (day.isCompleted) "✓" else day.dayNumber,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = when {
-                                    isCompleted -> Color.White
+                                    day.isCompleted -> Color.White
                                     else -> PilatesHomeColors.TextPrimary
                                 }
                             )
@@ -223,8 +225,8 @@ fun HomeScreen(
                     )
                 }
             }
-
         }
+
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -236,18 +238,15 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .padding(14.dp)
                 ) {
-
-                        Image(
-                            painter = painterResource(id = R.drawable.wall_pilates_hero),
-                            contentDescription = "Duvar Pilatesi - Merkez Şekillendirme",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(170.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                        )
-
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.wall_pilates_hero),
+                        contentDescription = uiState.featuredWorkoutTitle,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(170.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                    )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -260,7 +259,7 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(4.dp))
 
                     Text(
-                        text = "Duvar Pilatesi – Merkez Şekillendirme",
+                        text = uiState.featuredWorkoutTitle,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = PilatesHomeColors.TextPrimary
@@ -272,10 +271,9 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        listOf("12 dk", "Başlangıç", "Karın & Kalça").forEach { tag ->
+                        uiState.featuredWorkoutTags.forEach { tag ->
                             Surface(
-                                shape = RoundedCornerShape(50),
-                                color = PilatesHomeColors.SandChip
+                                shape = RoundedCornerShape(50), color = PilatesHomeColors.SandChip
                             ) {
                                 Text(
                                     text = tag,
@@ -290,24 +288,25 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(14.dp))
 
                     Button(
-                        onClick = {},
+                        onClick = onStartWorkoutClick,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = PilatesHomeColors.DeepPlum,
-                            contentColor = Color.White
+                            containerColor = PilatesHomeColors.DeepPlum, contentColor = Color.White
                         )
                     ) {
                         Text(
-                            text = "Antrenmana Başla",
+                            text = stringResource(R.string.get_started_btn),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
             }
+        }
+
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -331,7 +330,7 @@ fun HomeScreen(
                             color = PilatesHomeColors.TextPrimary
                         )
                         Text(
-                            text = "%18",
+                            text = uiState.planProgressPercentText,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = PilatesHomeColors.DeepPlum
@@ -340,7 +339,6 @@ fun HomeScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // İlerleme Çubuğu (Progress Bar)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -350,7 +348,7 @@ fun HomeScreen(
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(0.18f) // %18 doluluk oranı
+                                .fillMaxWidth(uiState.planProgressFraction)
                                 .fillMaxHeight()
                                 .clip(RoundedCornerShape(4.dp))
                                 .background(PilatesHomeColors.LavenderAccent)
@@ -360,13 +358,14 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = "5/28 gün tamamlandı",
+                        text = uiState.planProgressSummary,
                         style = MaterialTheme.typography.bodySmall,
                         color = PilatesHomeColors.TextSecondary
                     )
                 }
             }
         }
+
         item {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -379,25 +378,29 @@ fun HomeScreen(
                     color = PilatesHomeColors.TextPrimary
                 )
 
-                val targetAreas = remember {
-                    listOf(
-                        Triple("Karın", "12 antrenman", "Merkez"),
-                        Triple("Kalça", "9 antrenman", "Form"),
-                        Triple("Bacak", "8 antrenman", "Güç")
-                    )
-                }
-
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(targetAreas) { (title, countText, badgeText) ->
+                    items(uiState.targetAreas) { area ->
+                        val isSelected = area.title == uiState.selectedTargetAreaTitle
                         Card(
                             modifier = Modifier
                                 .width(118.dp)
-                                .clickable {},
+                                .clickable { onTargetAreaClick(area.title) },
                             shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = PilatesHomeColors.SandChip)
+                            border = if (isSelected) {
+                                BorderStroke(1.5.dp, PilatesHomeColors.DeepPlum)
+                            } else {
+                                null
+                            },
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) {
+                                    PilatesHomeColors.LavenderCard
+                                } else {
+                                    PilatesHomeColors.SandChip
+                                }
+                            )
                         ) {
                             Column(
                                 modifier = Modifier
@@ -407,18 +410,18 @@ fun HomeScreen(
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = badgeText,
+                                    text = area.badgeText,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = PilatesHomeColors.DeepPlum
                                 )
                                 Text(
-                                    text = title,
+                                    text = area.title,
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = PilatesHomeColors.TextPrimary
                                 )
                                 Text(
-                                    text = countText,
+                                    text = area.countText,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = PilatesHomeColors.TextSecondary
                                 )
@@ -428,13 +431,30 @@ fun HomeScreen(
                 }
             }
         }
-
     }
-
-    }
+}
 
 @Preview(showBackground = true)
 @Composable
 fun HomeScreenPreview() {
-    HomeScreen()
+    HomeScreenContent(
+        uiState = HomeUiState(
+            weekDays = listOf(
+                WeekDayItem("Pzt", "1", isCompleted = true, isToday = false),
+                WeekDayItem("Sal", "2", isCompleted = true, isToday = false),
+                WeekDayItem("Çar", "3", isCompleted = true, isToday = false),
+                WeekDayItem("Per", "4", isCompleted = true, isToday = false),
+                WeekDayItem("Cum", "5", isCompleted = false, isToday = true),
+                WeekDayItem("Cmt", "6", isCompleted = false, isToday = false),
+                WeekDayItem("Paz", "7", isCompleted = false, isToday = false)
+            ), targetAreas = listOf(
+                TargetAreaItem("Karın", "12 antrenman", "Merkez"),
+                TargetAreaItem("Kalça", "9 antrenman", "Form"),
+                TargetAreaItem("Bacak", "8 antrenman", "Güç")
+            )
+        ),
+        todayAffirmation = "Aldığım her nefeste bedenim daha da güçleniyor.",
+        onAffirmationClick = {},
+        onStartWorkoutClick = {},
+        onTargetAreaClick = {})
 }

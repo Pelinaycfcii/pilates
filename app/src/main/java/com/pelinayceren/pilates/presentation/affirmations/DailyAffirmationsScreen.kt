@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.presentation.affirmations
 
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -25,10 +25,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,69 +39,42 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pelinayceren.pilates.R
 import kotlinx.coroutines.delay
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-data class AffirmationItem(
-    val id: Int,
-    val dateLabel: String,
-    val quote: String
-)
 
 @Composable
 fun DailyAffirmationsScreen(
     onClose: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: DailyAffirmationsViewModel = viewModel()
 ) {
     val context = LocalContext.current
-    val todayLabel = remember {
-        LocalDate.now().format(
-            DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr"))
-        )
+    val uiState by viewModel.uiState.collectAsState()
+    val affirmations = uiState.affirmations
+
+    if (affirmations.isEmpty()) return
+
+    val pagerState = rememberPagerState(
+        initialPage = uiState.currentPage,
+        pageCount = { affirmations.size }
+    )
+
+    LaunchedEffect(pagerState.currentPage) {
+        viewModel.onPageChanged(pagerState.currentPage)
     }
 
-    val affirmations = remember(todayLabel) {
-        listOf(
-            AffirmationItem(
-                1,
-                todayLabel,
-                "Sabırla hareket ediyorum. Gücüm her gün adım adım inşa oluyor."
-            ),
-            AffirmationItem(
-                2,
-                todayLabel,
-                "Aldığım her nefeste bedenim daha da güçleniyor."
-            ),
-            AffirmationItem(
-                3,
-                todayLabel,
-                "Kontrol, nefes ve denge bugün pratiğime rehberlik ediyor."
-            ),
-            AffirmationItem(
-                4,
-                todayLabel,
-                "Kendi tempoma saygı duyuyor ve kendim için istikrarla buradayım."
-            )
-        )
-    }
-
-    val pagerState = rememberPagerState(pageCount = { affirmations.size })
-    var autoPlay by remember { mutableStateOf(false) }
-    var favoriteIds by remember { mutableStateOf(setOf<Int>()) }
-
-    LaunchedEffect(autoPlay) {
-        while (autoPlay && affirmations.isNotEmpty()) {
+    LaunchedEffect(uiState.isAutoPlay, affirmations.size) {
+        while (uiState.isAutoPlay && affirmations.isNotEmpty()) {
             delay(4000L)
             val nextPage = (pagerState.currentPage + 1) % affirmations.size
             pagerState.animateScrollToPage(nextPage)
         }
     }
 
-    val currentItem = affirmations[pagerState.currentPage]
-    val isFavorite = currentItem.id in favoriteIds
+    val safePageIndex = pagerState.currentPage.coerceIn(0, affirmations.lastIndex)
+    val currentItem = affirmations[safePageIndex]
+    val isFavorite = currentItem.id in uiState.favoriteIds
 
     Box(
         modifier = modifier
@@ -119,7 +90,7 @@ fun DailyAffirmationsScreen(
             )
             .padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
-        // Üst bar: Kapat butonu ve başlık
+        // Üst bar Kapat butonu ve başlık
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -157,7 +128,7 @@ fun DailyAffirmationsScreen(
             Spacer(modifier = Modifier.size(44.dp))
         }
 
-        // Ortadaki dikey kaydırılabilir olumlama alanı
+        // Ortadaki dikey kaydırılabilir olumlama yazıları  alanı
         VerticalPager(
             state = pagerState,
             contentPadding = PaddingValues(0.dp),
@@ -207,7 +178,7 @@ fun DailyAffirmationsScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             affirmations.indices.forEach { index ->
-                val active = index == pagerState.currentPage
+                val active = index == safePageIndex
                 Box(
                     modifier = Modifier
                         .width(5.dp)
@@ -220,7 +191,7 @@ fun DailyAffirmationsScreen(
             }
         }
 
-        // Alt durum rozeti ve aksiyon butonları
+        // Alt  butonlar
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -233,7 +204,7 @@ fun DailyAffirmationsScreen(
                 color = Color(0xFF4C3FB5).copy(alpha = 0.65f)
             ) {
                 Text(
-                    text = if (autoPlay) "Otomatik oynatılıyor" else "Sonraki söz için yukarı kaydır",
+                    text = if (uiState.isAutoPlay) "Otomatik oynatılıyor" else "Sonraki söz için yukarı kaydır",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -247,13 +218,7 @@ fun DailyAffirmationsScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
-                    onClick = {
-                        favoriteIds = if (isFavorite) {
-                            favoriteIds - currentItem.id
-                        } else {
-                            favoriteIds + currentItem.id
-                        }
-                    },
+                    onClick = { viewModel.toggleFavorite(currentItem.id) },
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
@@ -289,20 +254,20 @@ fun DailyAffirmationsScreen(
                 }
 
                 IconButton(
-                    onClick = { autoPlay = !autoPlay },
+                    onClick = { viewModel.toggleAutoPlay() },
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
                         .background(
-                            if (autoPlay) Color.White.copy(alpha = 0.32f)
+                            if (uiState.isAutoPlay) Color.White.copy(alpha = 0.32f)
                             else Color.White.copy(alpha = 0.16f)
                         )
                 ) {
                     Icon(
                         painter = painterResource(
-                            if (autoPlay) R.drawable.ic_duraklat else R.drawable.ic_oynat
+                            if (uiState.isAutoPlay) R.drawable.ic_duraklat else R.drawable.ic_oynat
                         ),
-                        contentDescription = if (autoPlay) "Duraklat" else "Otomatik Oynat",
+                        contentDescription = if (uiState.isAutoPlay) "Duraklat" else "Otomatik Oynat",
                         tint = Color.White
                     )
                 }

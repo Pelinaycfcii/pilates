@@ -1,9 +1,8 @@
-package com.pelinayceren.pilates.preentation.onboarding
+package com.pelinayceren.pilates.presentation.onboarding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,16 +24,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.pelinayceren.pilates.R
-import com.pelinayceren.pilates.ui.theme.CoreCalmColors
-import com.pelinayceren.pilates.ui.theme.CoreCalmRadius
-import com.pelinayceren.pilates.ui.theme.CoreCalmSpacing
-import com.pelinayceren.pilates.ui.theme.CoreCalmTheme
+import com.pelinayceren.pilates.core.theme.CoreCalmColors
+import com.pelinayceren.pilates.core.theme.CoreCalmRadius
+import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
+import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
-import com.pelinayceren.pilates.ui.theme.CoreCalmSize
+import com.pelinayceren.pilates.core.theme.CoreCalmSize
 
 @Composable
 fun OnboardingScreen(
