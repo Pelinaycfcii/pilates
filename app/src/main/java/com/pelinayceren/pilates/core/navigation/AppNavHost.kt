@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.core.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -17,7 +17,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.pelinayceren.pilates.core.navigation.HomeScreen
+import com.pelinayceren.pilates.presentation.home.HomeScreen
+import com.pelinayceren.pilates.presentation.affirmation.DailyAffirmationsScreen
+import com.pelinayceren.pilates.ui.navigation.DiscoverScreen
+import com.pelinayceren.pilates.ui.navigation.ProfileScreen
+import com.pelinayceren.pilates.ui.navigation.ProgressScreen
 
 @Composable
 fun AppNavHost(
@@ -101,7 +105,7 @@ fun AppNavHostContent(
         composable(route = PilatesRoutes.PROFILE.title) { ProfileScreen() }
         composable(route = PilatesRoutes.DAILY_AFFIRMATIONS.title) {
             DailyAffirmationsScreen(
-                onClose = { navController.popBackStack()}
+                onClose = { navController.popBackStack() }
             )
         }
     }

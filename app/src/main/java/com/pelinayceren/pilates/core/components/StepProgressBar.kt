@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.presentation.onboarding.components
+package com.pelinayceren.pilates.core.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.pelinayceren.pilates.ui.theme.CoreCalmColors
-import com.pelinayceren.pilates.ui.theme.CoreCalmSpacing
+import com.pelinayceren.pilates.core.CoreCalmColors
+import com.pelinayceren.pilates.core.CoreCalmSpacing
 
 /** Onboarding üst çubuğu: ilk currentStep parça dolu, kalanlar boş. */
 @Composable

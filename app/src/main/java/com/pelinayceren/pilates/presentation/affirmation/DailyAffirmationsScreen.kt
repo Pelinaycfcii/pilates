@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.presentation.affirmation
 
 import android.content.Intent
 import androidx.compose.foundation.background

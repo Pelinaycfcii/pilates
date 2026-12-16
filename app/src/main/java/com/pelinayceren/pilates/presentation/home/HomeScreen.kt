@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.presentation.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -64,7 +64,7 @@ private fun turkishTimeGreeting(hour: Int): String = when (hour) {
 
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier.Companion,
+    modifier: Modifier = Modifier,
     userName: String = "Ceren",
     todayAffirmation: String = "Aldığım her nefeste bedenim daha da güçleniyor.",
     onAffirmationClick: () -> Unit = {}

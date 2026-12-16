@@ -24,16 +24,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.pelinayceren.pilates.R
-import com.pelinayceren.pilates.ui.theme.CoreCalmColors
-import com.pelinayceren.pilates.ui.theme.CoreCalmRadius
-import com.pelinayceren.pilates.ui.theme.CoreCalmSpacing
-import com.pelinayceren.pilates.ui.theme.CoreCalmTheme
+import com.pelinayceren.pilates.core.CoreCalmColors
+import com.pelinayceren.pilates.core.CoreCalmRadius
+import com.pelinayceren.pilates.core.CoreCalmSpacing
+import com.pelinayceren.pilates.core.CoreCalmTheme
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Icon
-import com.pelinayceren.pilates.ui.theme.CoreCalmSize
+import com.pelinayceren.pilates.core.CoreCalmSize
 
 @Composable
 fun OnboardingScreen(

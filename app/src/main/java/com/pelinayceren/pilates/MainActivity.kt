@@ -4,34 +4,16 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.pelinayceren.pilates.preentation.onboarding.OnboardingScreen
-import com.pelinayceren.pilates.ui.theme.CoreCalmTheme
-//import com.pelinayceren.pilates.ui.Onboarding.OnboardingScreen
+import com.pelinayceren.pilates.core.navigation.AppNavHost
+import com.pelinayceren.pilates.core.CoreCalmTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CoreCalmTheme {
-                OnboardingScreen(onGetStarted = {})
+                AppNavHost()
             }
         }
-    }
-}
-
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    CoreCalmTheme {
-        Greeting("Android")
     }
 }

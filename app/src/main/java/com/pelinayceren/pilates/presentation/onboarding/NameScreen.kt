@@ -23,10 +23,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -35,32 +31,36 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.pelinayceren.pilates.R
+import com.pelinayceren.pilates.core.CoreCalmColors
+import com.pelinayceren.pilates.core.CoreCalmRadius
+import com.pelinayceren.pilates.core.CoreCalmSize
+import com.pelinayceren.pilates.core.CoreCalmSpacing
+import com.pelinayceren.pilates.core.CoreCalmTheme
 import com.pelinayceren.pilates.core.components.StepProgressBar
-import com.pelinayceren.pilates.ui.theme.CoreCalmColors
-import com.pelinayceren.pilates.ui.theme.CoreCalmRadius
-import com.pelinayceren.pilates.ui.theme.CoreCalmSize
-import com.pelinayceren.pilates.ui.theme.CoreCalmSpacing
-import com.pelinayceren.pilates.ui.theme.CoreCalmTheme
 
+/**
+ * Onboarding 2: Ad Soyad ekranı.
+ * Bu ekran SADECE GÖSTERİR. Bilgileri tutmaz; hepsi OnboardingViewModel'de.
+ */
 @Composable
 fun NameScreen(
-    onBack: () -> Unit,
-    onContinue: (firstName: String, lastName: String) -> Unit,
+    firstName: String,                        // gösterilecek ad (ViewModel'den gelir)
+    lastName: String,                         // gösterilecek soyad (ViewModel'den gelir)
+    onFirstNameChange: (String) -> Unit,      // "kullanıcı ad yazdı" haberi
+    onLastNameChange: (String) -> Unit,       // "kullanıcı soyad yazdı" haberi
+    isContinueEnabled: Boolean,               // buton aktif mi? (ViewModel karar verir)
+    onBack: () -> Unit,                       // geri okuna basıldı
+    onContinue: () -> Unit,                   // Continue'ya basıldı
     modifier: Modifier = Modifier
 ) {
-    var firstName by remember { mutableStateOf("") }
-    var lastName by remember { mutableStateOf("") }
-    val totalSteps = 4
-    val currentStep = 1
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CoreCalmColors.Background)
-            .statusBarsPadding() //saat pil çubuğunun altı
-            .navigationBarsPadding() //alt gezinme çubuğunun altında kalması
-            .imePadding() //klavye açılınca içerik yukarı kalksın
+            .statusBarsPadding()      // saat/pil çubuğunun altında kalmasın
+            .navigationBarsPadding()  // alt gezinme çubuğunun altında kalmasın
+            .imePadding()             // klavye açılınca içerik yukarı kalksın
             .padding(horizontal = CoreCalmSpacing.lg)
-
     ) {
         // ---- Üst çubuk: geri oku + ilerleme ----
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -71,15 +71,17 @@ fun NameScreen(
                     tint = CoreCalmColors.TextPrimary
                 )
             }
-
             StepProgressBar(
-                totalSteps = totalSteps, currentStep = currentStep, modifier = Modifier.weight(1f)
-
+                totalSteps = 4,
+                currentStep = 1,
+                modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(CoreCalmSize.MinTouchTarget))
-
         }
+
         Spacer(Modifier.height(CoreCalmSpacing.xl))
+
+        // ---- Başlık ve açıklama ----
         Text(
             text = stringResource(R.string.name_title),
             style = MaterialTheme.typography.displaySmall,
@@ -91,83 +93,87 @@ fun NameScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = CoreCalmColors.TextSecondary
         )
+
         Spacer(Modifier.height(CoreCalmSpacing.xxl))
-        OutlinedTextField(
+
+        // ---- Yazı alanları ----
+        NameField(
             value = firstName,
-            onValueChange = {
-                firstName = it
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(CoreCalmRadius.md),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next
-            ),
-            placeholder = { Text(stringResource(R.string.first_name)) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = CoreCalmColors.Primary,
-                unfocusedBorderColor = CoreCalmColors.OutlineVariant,
-                focusedContainerColor = CoreCalmColors.SurfaceElevated,
-                unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
-                focusedLabelColor = CoreCalmColors.Secondary,
-                cursorColor = CoreCalmColors.Secondary
-            ),
-            modifier = Modifier.fillMaxWidth(),
+            onValueChange = onFirstNameChange,
+            label = stringResource(R.string.first_name),
+            imeAction = ImeAction.Next
         )
-
-
         Spacer(Modifier.height(CoreCalmSpacing.md))
-        OutlinedTextField(
+        NameField(
             value = lastName,
-            onValueChange = {
-                lastName = it
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(CoreCalmRadius.md),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done
-            ),
-            placeholder = { Text(stringResource(R.string.last_name)) },
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = CoreCalmColors.Primary,
-                unfocusedBorderColor = CoreCalmColors.OutlineVariant,
-                focusedContainerColor = CoreCalmColors.SurfaceElevated,
-                unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
-                focusedLabelColor = CoreCalmColors.Secondary,
-                cursorColor = CoreCalmColors.Secondary
-            ),
-            modifier = Modifier.fillMaxWidth(),
+            onValueChange = onLastNameChange,
+            label = stringResource(R.string.last_name),
+            imeAction = ImeAction.Done
         )
+
+        // Butonu en alta iten esnek boşluk
         Spacer(Modifier.weight(1f))
 
+        // ---- Continue butonu ----
         Button(
-            onClick = { onContinue(firstName.trim(), lastName.trim()) },
-            enabled = firstName.isNotBlank(),
+            onClick = onContinue,
+            enabled = isContinueEnabled,
             colors = ButtonDefaults.buttonColors(
-                disabledContentColor = CoreCalmColors.TextOnDark,
-                disabledContainerColor = CoreCalmColors.Disabled
+                disabledContainerColor = CoreCalmColors.Disabled,
+                disabledContentColor = CoreCalmColors.TextOnDark
             ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(CoreCalmSize.ButtonHeight)
-
         ) {
             Text(text = stringResource(R.string.continue_label))
         }
         Spacer(Modifier.height(CoreCalmSpacing.lg))
-
     }
 }
 
+/** Tek bir yazı alanı. İki alan aynı göründüğü için bir kere tanımlıyoruz. */
+@Composable
+private fun NameField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    imeAction: ImeAction
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        singleLine = true,
+        shape = RoundedCornerShape(CoreCalmRadius.md),
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = imeAction
+        ),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = CoreCalmColors.Primary,
+            unfocusedBorderColor = CoreCalmColors.OutlineVariant,
+            focusedContainerColor = CoreCalmColors.SurfaceElevated,
+            unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
+            focusedLabelColor = CoreCalmColors.Secondary,
+            cursorColor = CoreCalmColors.Secondary
+        ),
+        modifier = Modifier.fillMaxWidth()
+    )
+}
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun NameScreenPreview() {
     CoreCalmTheme {
-        NameScreen(onBack = {}, onContinue = { _, _ -> })
+        NameScreen(
+            firstName = "Elif",
+            lastName = "",
+            onFirstNameChange = {},
+            onLastNameChange = {},
+            isContinueEnabled = true,
+            onBack = {},
+            onContinue = {}
+        )
     }
 }
-
-
-
-
-

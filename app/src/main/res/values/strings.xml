@@ -14,4 +14,9 @@
     <string name="last_name">Last name (optional)</string>
     <string name="continue_label">Continue</string>
     <string name="back">Back</string>
+    <string name="height_title">Nice to meet you, %1$s! How tall are you?</string>
+    <string name="height_helper">We use this to estimate your calorie burn.</string>
+    <string name="unit_cm">cm</string>
+    <string name="birth_year">Birth year</string>
+    <string name="birth_year_error">Please enter a valid year</string>
 </resources>
