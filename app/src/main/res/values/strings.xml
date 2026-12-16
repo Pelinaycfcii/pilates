@@ -8,4 +8,7 @@
     <string name="feature_beginner">Beginner friendly</string>
     <string name="feature_personal_plan">Plans made for you</string>
     <string name="get_started">Get Started</string>
+    <string name="get_started_btn">Antrenmana Başla</string>
+
+
 </resources>

@@ -1,4 +1,4 @@
-package com.pelinayceren.pilates.ui.navigation
+package com.pelinayceren.pilates.core.navigation
 
 import com.pelinayceren.pilates.R
 
