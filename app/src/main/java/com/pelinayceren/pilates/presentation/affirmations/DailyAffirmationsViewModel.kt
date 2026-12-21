@@ -1,14 +1,16 @@
 package com.pelinayceren.pilates.presentation.affirmations
 
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.time.Clock
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.random.Random
+import javax.inject.Inject
 
 data class AffirmationItem(
     val id: Int,
@@ -26,13 +28,17 @@ data class DailyAffirmationsUiState(
         get() = affirmations.getOrNull(currentPage)
 }
 
-class DailyAffirmationsViewModel : ViewModel() {
+@HiltViewModel
+class DailyAffirmationsViewModel @Inject constructor(
+    private val clock: Clock
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(createInitialState())
     val uiState: StateFlow<DailyAffirmationsUiState> = _uiState.asStateFlow()
 
     private fun createInitialState(): DailyAffirmationsUiState {
-        val todayLabel = LocalDate.now().format(
+        val today = LocalDate.now(clock)
+        val todayLabel = today.format(
             DateTimeFormatter.ofPattern("d MMMM EEEE", Locale.forLanguageTag("tr"))
         )
 
@@ -58,15 +64,18 @@ class DailyAffirmationsViewModel : ViewModel() {
                 quote = "Kendi tempoma saygı duyuyor ve kendim için istikrarla buradayım."
             )
         )
-//  random günün olumlaması
 
-        val randomStartIndex = if (items.isNotEmpty()) Random.nextInt(items.size) else 0
+        val daySeed = today.toEpochDay()
+        val dailyStartIndex = if (items.isNotEmpty()) {
+            Math.floorMod(daySeed, items.size.toLong()).toInt()
+        } else {
+            0
+        }
 
         return DailyAffirmationsUiState(
             affirmations = items,
-            currentPage = randomStartIndex
+            currentPage = dailyStartIndex
         )
-
     }
 
     fun onPageChanged(page: Int) {

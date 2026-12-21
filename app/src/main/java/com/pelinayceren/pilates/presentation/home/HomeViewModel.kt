@@ -3,28 +3,30 @@ package com.pelinayceren.pilates.presentation.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pelinayceren.pilates.core.constants.StringConstants
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalTime
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-
+import javax.inject.Inject
 
 data class WeekDayItem(
-    val dayName: String, val dayNumber: String, val isCompleted: Boolean, val isToday: Boolean
+    val dayName: String,
+    val dayNumber: String,
+    val isCompleted: Boolean,
+    val isToday: Boolean
 )
 
 data class TargetAreaItem(
     val title: String,
     val countText: String,
-    val badgeText: String,
-
-
-    )
+    val badgeText: String
+)
 
 data class HomeUiState(
     val greeting: String = "",
@@ -42,10 +44,13 @@ data class HomeUiState(
     val isLoading: Boolean = false
 )
 
-class HomeViewModel : ViewModel() {
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val clock: Clock
+) : ViewModel() {
+
     private val _uiState = MutableStateFlow(createInitialState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
-
 
     init {
         fetch()
@@ -54,14 +59,15 @@ class HomeViewModel : ViewModel() {
     private fun fetch() {
         _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
-            delay(2.seconds)
+            delay(2000L)
             val name = StringConstants.greetingName
             _uiState.update { it.copy(userName = name, isLoading = false) }
         }
     }
 
     private fun createInitialState(): HomeUiState {
-        val completedDays = setOf("Pzt", "Sal", "Çar", "Per", "Cum", "Crt", "Paz")
+        val today = LocalDate.now(clock)
+        val completedDays = setOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
         val rawDays = listOf(
             "Pzt" to "1",
             "Sal" to "2",
@@ -87,7 +93,8 @@ class HomeViewModel : ViewModel() {
         )
 
         return HomeUiState(
-            greeting = resolveTimeGreeting(LocalTime.now().hour),
+            greeting = resolveTimeGreeting(LocalTime.now(clock).hour),
+            currentDayText = today.toString(),
             weekDays = days,
             targetAreas = areas
         )

@@ -12,7 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -22,9 +22,9 @@ import androidx.navigation.compose.rememberNavController
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsScreen
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsViewModel
 import com.pelinayceren.pilates.presentation.common.DiscoverScreen
-import com.pelinayceren.pilates.presentation.common.ProfileScreen
 import com.pelinayceren.pilates.presentation.common.ProgressScreen
 import com.pelinayceren.pilates.presentation.home.HomeScreen
+import com.pelinayceren.pilates.presentation.profile.ProfileScreen
 
 @Composable
 fun AppNavHost(
@@ -34,7 +34,7 @@ fun AppNavHost(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val affirmationsViewModel: DailyAffirmationsViewModel = viewModel()
+    val affirmationsViewModel: DailyAffirmationsViewModel = hiltViewModel()
 
     // Alt menüde sadece bu 4 sekme görünecek
     val topLevelRoutes = listOf(
