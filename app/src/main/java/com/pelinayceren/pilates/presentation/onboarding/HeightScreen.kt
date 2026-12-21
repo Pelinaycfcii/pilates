@@ -63,38 +63,41 @@ fun HeightScreen(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier
 ){
-    val uvm = OnboardingViewModel()
     Column(
-        modifier= modifier
+        modifier = modifier
             .fillMaxSize()
             .background(CoreCalmColors.Background)
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .imePadding()
+            .statusBarsPadding()      // saat/pil çubuğunun altında kalmasın
+            .navigationBarsPadding()  // alt gezinme çubuğunun altında kalmasın
+            .imePadding()             // klavye açılınca içerik yukarı kalksın
             .padding(horizontal = CoreCalmSpacing.lg)
     ) {
+        // ---- Üst çubuk: geri oku + ilerleme (2. adım) ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
-                painterResource(R.drawable.round_arrow_back_24),
-                contentDescription = stringResource(R.string.back),
-                tint = CoreCalmColors.TextPrimary
+                    painter = painterResource(R.drawable.round_arrow_back_24),
+                    contentDescription = stringResource(R.string.back),
+                    tint = CoreCalmColors.TextPrimary
                 )
             }
             StepProgressBar(
                 totalSteps = 4,
                 currentStep = 2,
-                modifier= Modifier.weight(1f)
-
+                modifier = Modifier.weight(1f)
             )
+            // Sağda geri oku kadar boşluk: çubuk ortada dursun
             Spacer(Modifier.width(CoreCalmSize.MinTouchTarget))
         }
-        Spacer(Modifier.height(CoreCalmSpacing.xl))
-        Text(
-            text = stringResource(R.string.first_name),
-            style = MaterialTheme.typography.bodyLarge,
-            color = CoreCalmColors.TextPrimary
 
+        Spacer(Modifier.height(CoreCalmSpacing.xl))
+
+
+        Text(
+
+            text = stringResource(R.string.height_title, firstName),
+            style = MaterialTheme.typography.displaySmall,
+            color = CoreCalmColors.TextPrimary
         )
         Spacer(Modifier.height(CoreCalmSpacing.sm))
         Text(
@@ -102,10 +105,135 @@ fun HeightScreen(
             style = MaterialTheme.typography.bodyLarge,
             color = CoreCalmColors.TextSecondary
         )
+
         Spacer(Modifier.height(CoreCalmSpacing.xxl))
 
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Text(
+                text = heightCm.toString(),
+                style = CoreCalmTextStyles.Timer,
+                color = CoreCalmColors.TextPrimary
+            )
+            Spacer(Modifier.width(CoreCalmSpacing.xs))
+            Text(
+                text = stringResource(R.string.unit_cm),
+                style = MaterialTheme.typography.titleMedium,
+                color = CoreCalmColors.TextSecondary,
+                modifier = Modifier.padding(bottom = CoreCalmSpacing.sm)
+            )
+        }
+
+
+        Slider(
+            value = heightCm.toFloat(),
+            onValueChange = { onHeightChange(it.roundToInt()) },
+            valueRange = 140f..210f,
+            colors = SliderDefaults.colors(
+                thumbColor = CoreCalmColors.Secondary,
+                activeTrackColor = CoreCalmColors.Primary,
+                inactiveTrackColor = CoreCalmColors.SurfaceContainer
+            )
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("140", style = MaterialTheme.typography.bodyMedium, color = CoreCalmColors.TextSecondary)
+            Text("210", style = MaterialTheme.typography.bodyMedium, color = CoreCalmColors.TextSecondary)
+        }
+
+        Spacer(Modifier.height(CoreCalmSpacing.xxl))
+
+
+        OutlinedTextField(
+            value = birthdayYearText,
+            onValueChange = onBirthYearChange,
+            label = { Text(stringResource(R.string.birth_year)) },
+            singleLine = true,
+            isError = showBirthYearError,
+            supportingText = {
+
+                if (showBirthYearError) Text(stringResource(R.string.birth_year_error))
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            shape = RoundedCornerShape(CoreCalmRadius.md),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = CoreCalmColors.Primary,
+                unfocusedBorderColor = CoreCalmColors.OutlineVariant,
+                focusedContainerColor = CoreCalmColors.SurfaceElevated,
+                unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
+                focusedLabelColor = CoreCalmColors.Secondary,
+                cursorColor = CoreCalmColors.Secondary
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Butonu en alta iten esnek boşluk
+        Spacer(Modifier.weight(1f))
+
+        // ---- Continue butonu ----
+        Button(
+            onClick = onContinue,
+            enabled = isContinueEnabled,
+            colors = ButtonDefaults.buttonColors(
+                disabledContainerColor = CoreCalmColors.Disabled,   // pasifken zemin: soluk lacivert
+                disabledContentColor = CoreCalmColors.TextOnDark
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(CoreCalmSize.ButtonHeight)
+        ) {
+            Text(text = stringResource(R.string.continue_label))
+        }
+        Spacer(Modifier.height(CoreCalmSpacing.lg))
     }
 }
 
 
 
+// ---- İki önizleme: boş hali ve hatalı yıl girilmiş hali ----
+
+@Preview(name = "Boş", showBackground = true, showSystemUi = true)
+@Composable
+private fun HeightScreenPreview() {
+    CoreCalmTheme {
+        HeightScreen(
+            firstName = "Elif",
+            heightCm = 165,
+            birthdayYearText = "",
+            showBirthYearError = false,
+            isContinueEnabled = false,
+            onHeightChange = {},
+            onBirthYearChange = {},
+            onBack = {},
+            onContinue = {}
+        )
+    }
+}
+
+@Preview(name = "Hatalı yıl", showBackground = true, showSystemUi = true)
+@Composable
+private fun HeightScreenErrorPreview() {
+    CoreCalmTheme {
+        HeightScreen(
+            firstName = "Elif",
+            heightCm = 172,
+            birthdayYearText = "1850",
+            showBirthYearError = true,
+            isContinueEnabled = false,
+            onHeightChange = {},
+            onBirthYearChange = {},
+            onBack = {},
+            onContinue = {}
+        )
+    }
+}
