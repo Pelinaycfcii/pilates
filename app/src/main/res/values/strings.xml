@@ -8,6 +8,34 @@
     <string name="feature_beginner">Beginner friendly</string>
     <string name="feature_personal_plan">Plans made for you</string>
     <string name="get_started">Get Started</string>
+    <string name="name_title">What should we call you?</string>
+    <string name="name_helper">We\'ll use it to personalize your plan.</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name (optional)</string>
+    <string name="continue_label">Continue</string>
+    <string name="back">Back</string>
+    <string name="height_title">Nice to meet you, %1$s! How tall are you?</string>
+    <string name="height_helper">We use this to estimate your calorie burn.</string>
+    <string name="unit_cm">cm</string>
+    <string name="birth_date">Date of birth</string>
+    <string name="birth_date_placeholder">DD.MM.YYYY</string>
+    <string name="select_date">Select date</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="weight_title">What\'s your current weight?</string>
+    <string name="weight_helper">We\'ll build a plan that gets you to your goal safely.</string>
+    <string name="current_weight">Current weight</string>
+    <string name="goal_weight">Goal weight</string>
+    <string name="unit_kg">kg</string>
+    <string name="weight_tip">A healthy pace is 0.5–1 kg per week.</string>
+    <string name="plan_ready_title">%1$s, your plan is ready!</string>
+    <string name="plan_ready_subtitle">You can reach %1$s kg by %2$s.</string>
+    <string name="plan_today">Today</string>
+    <string name="plan_estimate_note">Estimate based on a safe pace of 0.5 kg per week.</string>
+    <string name="plan_chip_days">28-day plan</string>
+    <string name="plan_chip_level">Beginner</string>
+    <string name="plan_chip_duration">12 min/day</string>
+    <string name="start_journey">Start My Journey</string>
     <string name="get_started_btn">Antrenmana Başla</string>
 
 

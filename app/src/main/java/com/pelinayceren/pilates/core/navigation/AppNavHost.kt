@@ -25,6 +25,13 @@ import com.pelinayceren.pilates.presentation.common.DiscoverScreen
 import com.pelinayceren.pilates.presentation.common.ProfileScreen
 import com.pelinayceren.pilates.presentation.common.ProgressScreen
 import com.pelinayceren.pilates.presentation.home.HomeScreen
+import com.pelinayceren.pilates.presentation.affirmation.DailyAffirmationsScreen
+import com.pelinayceren.pilates.presentation.common.DiscoverScreen
+import com.pelinayceren.pilates.presentation.common.ProfileScreen
+import com.pelinayceren.pilates.presentation.common.ProgressScreen
+import com.pelinayceren.pilates.presentation.home.HomeScreen
+import com.pelinayceren.pilates.presentation.onboarding.OnboardingFlow
+
 
 @Composable
 fun AppNavHost(
@@ -43,8 +50,11 @@ fun AppNavHost(
         PilatesRoutes.PROGRESS,
         PilatesRoutes.PROFILE
     )
-    // Günlük Olumlamalar açıkken alt menüyü gizle
+
     val showBottomBar = currentRoute in topLevelRoutes.map { it.title }
+
+
+    val isOnboarding = currentRoute == PilatesRoutes.ONBOARDING.title
 
     Scaffold(
         modifier = modifier,
@@ -57,7 +67,9 @@ fun AppNavHost(
                             selected = selected,
                             onClick = {
                                 navController.navigate(destination.title) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
+                                    // ← DEĞİŞTİ: Başlangıç ekranı artık onboarding ve bitince
+                                    // geçmişten siliniyor. Bu yüzden HOME'a göre ayarlıyoruz.
+                                    popUpTo(PilatesRoutes.HOME.title) {
                                         saveState = true
                                     }
                                     launchSingleTop = true
@@ -79,9 +91,8 @@ fun AppNavHost(
     ) { contentPadding ->
         AppNavHostContent(
             navController = navController,
-            startDestination = PilatesRoutes.HOME,
-            affirmationsViewModel = affirmationsViewModel,
-            modifier = Modifier.padding(contentPadding)
+            startDestination = PilatesRoutes.ONBOARDING,        // ← DEĞİŞTİ: uygulama onboarding ile başlar
+            modifier = if (isOnboarding) Modifier else Modifier.padding(contentPadding)   // ← DEĞİŞTİ
         )
     }
 }
@@ -101,6 +112,19 @@ fun AppNavHostContent(
         modifier = modifier
     ) {
         // ?: null gelirse ekran çökmesin diye
+
+        composable(route = PilatesRoutes.ONBOARDING.title) {
+            OnboardingFlow(
+
+                onFinished = {
+                    navController.navigate(PilatesRoutes.HOME.title) {
+
+                        popUpTo(PilatesRoutes.ONBOARDING.title) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(route = PilatesRoutes.HOME.title) {
             HomeScreen(
                 todayAffirmation = affirmationsUiState.dailyAffirmation?.quote
@@ -119,6 +143,7 @@ fun AppNavHostContent(
             DailyAffirmationsScreen(
                 onClose = { navController.popBackStack() },
                 viewModel = affirmationsViewModel
+                onClose = { navController.popBackStack() }
             )
         }
     }

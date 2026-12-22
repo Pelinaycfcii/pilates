@@ -20,7 +20,11 @@
 //
 // Paket adını kendi projenize göre değiştirin.
 
+<<<<<<<< HEAD:app/src/main/java/com/pelinayceren/pilates/core/theme/CoreCalmTheme.kt
 package com.pelinayceren.pilates.core.theme
+========
+package com.pelinayceren.pilates.core
+>>>>>>>> pelinay/onboarding:app/src/main/java/com/pelinayceren/pilates/core/CoreCalmTheme.kt
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -177,6 +181,8 @@ object CoreCalmRadius {
 }
 
 object CoreCalmSize {
+    //val lg: Any
+
     /** Ana butonların yüksekliği (Start Workout, Continue, Done) */
     val ButtonHeight     = 56.dp
     /** En küçük dokunma alanı */
@@ -187,6 +193,7 @@ object CoreCalmSize {
     val PlayerSideButton = 48.dp
     /** Küçük ikonlar (özellik maddeleri, etiketler) */
     val IconSmall        = 18.dp
+    val ChartHeight      = 140.dp
 }
 
 private val CoreCalmShapes = Shapes(
