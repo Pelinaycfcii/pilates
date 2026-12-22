@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -22,11 +21,10 @@ import androidx.navigation.compose.rememberNavController
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsScreen
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsViewModel
 import com.pelinayceren.pilates.presentation.common.DiscoverScreen
-import com.pelinayceren.pilates.presentation.common.ProfileScreen
 import com.pelinayceren.pilates.presentation.common.ProgressScreen
 import com.pelinayceren.pilates.presentation.home.HomeScreen
 import com.pelinayceren.pilates.presentation.onboarding.OnboardingFlow
-
+import com.pelinayceren.pilates.presentation.profile.ProfileScreen
 
 @Composable
 fun AppNavHost(
@@ -35,8 +33,6 @@ fun AppNavHost(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    val affirmationsViewModel: DailyAffirmationsViewModel = viewModel()
 
     // Alt menüde sadece bu 4 sekme görünecek
     val topLevelRoutes = listOf(
@@ -85,6 +81,7 @@ fun AppNavHost(
         }
     ) { contentPadding ->
         AppNavHostContent(
+            affirmationsViewModel = hiltViewModel(),
             navController = navController,
             startDestination = PilatesRoutes.ONBOARDING,        // ← DEĞİŞTİ: uygulama onboarding ile başlar
             modifier = if (isOnboarding) Modifier else Modifier.padding(contentPadding)   // ← DEĞİŞTİ
@@ -96,7 +93,7 @@ fun AppNavHost(
 fun AppNavHostContent(
     navController: NavHostController,
     startDestination: PilatesRoutes,
-    affirmationsViewModel: DailyAffirmationsViewModel = hiltViewModel(),
+    affirmationsViewModel: DailyAffirmationsViewModel,
     modifier: Modifier = Modifier
 ) {
     val affirmationsUiState by affirmationsViewModel.uiState.collectAsState()

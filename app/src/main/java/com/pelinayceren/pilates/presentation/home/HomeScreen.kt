@@ -45,7 +45,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.pelinayceren.pilates.R
 
 private object PilatesHomeColors {
@@ -62,7 +62,7 @@ private object PilatesHomeColors {
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(),
+    viewModel: HomeViewModel = hiltViewModel(),
     todayAffirmation: String = "Aldığım her nefeste bedenim daha da güçleniyor.",
     onAffirmationClick: () -> Unit = {},
     onStartWorkoutClick: () -> Unit = {}
@@ -102,7 +102,9 @@ private fun HomeScreenContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    if (uiState.isLoading) CircularProgressIndicator() else {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator()
+                    } else {
                         Text(
                             text = "${uiState.greeting}, ${uiState.userName}",
                             style = MaterialTheme.typography.headlineSmall,
@@ -119,7 +121,8 @@ private fun HomeScreenContent(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(50), color = PilatesHomeColors.SandChip
+                    shape = RoundedCornerShape(50),
+                    color = PilatesHomeColors.SandChip
                 ) {
                     Text(
                         text = uiState.streakBadgeText,
@@ -169,16 +172,14 @@ private fun HomeScreenContent(
                                     } else {
                                         Modifier
                                     }
-                                ), contentAlignment = Alignment.Center
+                                ),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = if (day.isCompleted) "✓" else day.dayNumber,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                color = when {
-                                    day.isCompleted -> Color.White
-                                    else -> PilatesHomeColors.TextPrimary
-                                }
+                                color = if (day.isCompleted) Color.White else PilatesHomeColors.TextPrimary
                             )
                         }
                     }
@@ -273,7 +274,8 @@ private fun HomeScreenContent(
                     ) {
                         uiState.featuredWorkoutTags.forEach { tag ->
                             Surface(
-                                shape = RoundedCornerShape(50), color = PilatesHomeColors.SandChip
+                                shape = RoundedCornerShape(50),
+                                color = PilatesHomeColors.SandChip
                             ) {
                                 Text(
                                     text = tag,
@@ -294,7 +296,8 @@ private fun HomeScreenContent(
                             .height(48.dp),
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = PilatesHomeColors.DeepPlum, contentColor = Color.White
+                            containerColor = PilatesHomeColors.DeepPlum,
+                            contentColor = Color.White
                         )
                     ) {
                         Text(
@@ -447,7 +450,8 @@ fun HomeScreenPreview() {
                 WeekDayItem("Cum", "5", isCompleted = false, isToday = true),
                 WeekDayItem("Cmt", "6", isCompleted = false, isToday = false),
                 WeekDayItem("Paz", "7", isCompleted = false, isToday = false)
-            ), targetAreas = listOf(
+            ),
+            targetAreas = listOf(
                 TargetAreaItem("Karın", "12 antrenman", "Merkez"),
                 TargetAreaItem("Kalça", "9 antrenman", "Form"),
                 TargetAreaItem("Bacak", "8 antrenman", "Güç")
@@ -456,5 +460,6 @@ fun HomeScreenPreview() {
         todayAffirmation = "Aldığım her nefeste bedenim daha da güçleniyor.",
         onAffirmationClick = {},
         onStartWorkoutClick = {},
-        onTargetAreaClick = {})
+        onTargetAreaClick = {}
+    )
 }

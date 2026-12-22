@@ -23,12 +23,6 @@ fun ProgressScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-fun ProfileScreen(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Profil")
-    }
-}
 @Preview(showBackground = true)
 @Composable
 fun EmptyScreenPreview() {
