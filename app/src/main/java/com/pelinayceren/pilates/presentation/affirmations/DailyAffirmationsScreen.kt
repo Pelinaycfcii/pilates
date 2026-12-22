@@ -1,8 +1,4 @@
-<<<<<<<< HEAD:app/src/main/java/com/pelinayceren/pilates/presentation/affirmations/DailyAffirmationsScreen.kt
 package com.pelinayceren.pilates.presentation.affirmations
-========
-package com.pelinayceren.pilates.presentation.affirmation
->>>>>>>> pelinay/onboarding:app/src/main/java/com/pelinayceren/pilates/presentation/affirmation/DailyAffirmationsScreen.kt
 
 import android.content.Intent
 import androidx.compose.foundation.background

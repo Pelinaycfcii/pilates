@@ -12,8 +12,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -21,11 +21,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsScreen
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsViewModel
-import com.pelinayceren.pilates.presentation.common.DiscoverScreen
-import com.pelinayceren.pilates.presentation.common.ProfileScreen
-import com.pelinayceren.pilates.presentation.common.ProgressScreen
-import com.pelinayceren.pilates.presentation.home.HomeScreen
-import com.pelinayceren.pilates.presentation.affirmation.DailyAffirmationsScreen
 import com.pelinayceren.pilates.presentation.common.DiscoverScreen
 import com.pelinayceren.pilates.presentation.common.ProfileScreen
 import com.pelinayceren.pilates.presentation.common.ProgressScreen
@@ -101,7 +96,7 @@ fun AppNavHost(
 fun AppNavHostContent(
     navController: NavHostController,
     startDestination: PilatesRoutes,
-    affirmationsViewModel: DailyAffirmationsViewModel,
+    affirmationsViewModel: DailyAffirmationsViewModel = hiltViewModel(),
     modifier: Modifier = Modifier
 ) {
     val affirmationsUiState by affirmationsViewModel.uiState.collectAsState()
@@ -143,7 +138,6 @@ fun AppNavHostContent(
             DailyAffirmationsScreen(
                 onClose = { navController.popBackStack() },
                 viewModel = affirmationsViewModel
-                onClose = { navController.popBackStack() }
             )
         }
     }

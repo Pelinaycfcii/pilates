@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,13 +30,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pelinayceren.pilates.R
-import com.pelinayceren.pilates.core.CoreCalmColors
-import com.pelinayceren.pilates.core.CoreCalmRadius
-import com.pelinayceren.pilates.core.CoreCalmSize
-import com.pelinayceren.pilates.core.CoreCalmSpacing
-import com.pelinayceren.pilates.core.CoreCalmTheme
+import com.pelinayceren.pilates.core.theme.CoreCalmColors
+import com.pelinayceren.pilates.core.theme.CoreCalmRadius
+import com.pelinayceren.pilates.core.theme.CoreCalmSize
+import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
+import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 
 @Composable
 fun OnboardingScreen(

@@ -1,30 +1,4 @@
-// CoreCalmTheme.kt
-// Core & Calm — ortak tema dosyası (Android / Jetpack Compose)
-//
-// Kaynak: Stitch'teki "Core & Calm" tasarım sistemi.
-// iOS tarafındaki CoreCalmTheme.swift ile birebir aynı değerleri içerir.
-// Bir değeri değiştirirseniz İKİ dosyada da değiştirin (bkz. TEMA.md).
-//
-// Kullanım:
-//     setContent { CoreCalmTheme { AppNavHost() } }
-//
-//     Text(
-//         "Günaydın, Elif",
-//         style = MaterialTheme.typography.headlineMedium,
-//         color = CoreCalmColors.TextPrimary
-//     )
-//     Modifier.padding(CoreCalmSpacing.md)
-//
-// Kural: Ekranların içine hiçbir zaman doğrudan renk kodu, font veya
-// sayı (padding, köşe yarıçapı) yazmayın; hep buradan alın.
-//
-// Paket adını kendi projenize göre değiştirin.
-
-<<<<<<<< HEAD:app/src/main/java/com/pelinayceren/pilates/core/theme/CoreCalmTheme.kt
 package com.pelinayceren.pilates.core.theme
-========
-package com.pelinayceren.pilates.core
->>>>>>>> pelinay/onboarding:app/src/main/java/com/pelinayceren/pilates/core/CoreCalmTheme.kt
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
