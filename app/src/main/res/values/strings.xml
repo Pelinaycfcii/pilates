@@ -9,6 +9,28 @@
     <string name="feature_personal_plan">Plans made for you</string>
     <string name="get_started">Get Started</string>
     <string name="get_started_btn">Antrenmana Başla</string>
-
+   // proil içinn
+    <!-- Profil Ekranı -->
+    <string name="profile_title" translatable="false">Profil</string>
+    <string name="settings_cd" translatable="false">Ayarlar</string>
+    <string name="edit_profile" translatable="false">Profili düzenle</string>
+    <string name="metric_current" translatable="false">Mevcut</string>
+    <string name="metric_goal" translatable="false">Hedef</string>
+    <string name="metric_height" translatable="false">Boy</string>
+    <string name="change_plan" translatable="false">Planı değiştir</string>
+    <string name="section_workout" translatable="false">Antrenman</string>
+    <string name="reminders_title" translatable="false">Hatırlatıcılar</string>
+    <string name="voice_guidance_title" translatable="false">Sesli yönlendirme</string>
+    <string name="rest_duration_title" translatable="false">Dinlenme süresi</string>
+    <string name="countdown_title" translatable="false">Egzersiz öncesi geri sayım</string>
+    <string name="section_general" translatable="false">Genel</string>
+    <string name="units_title" translatable="false">Birimler</string>
+    <string name="language_title" translatable="false">Dil</string>
+    <string name="health_sync_title" translatable="false">Apple Health / Google Fit senkronizasyonu</string>
+    <string name="section_support" translatable="false">Destek</string>
+    <string name="help_faq_title" translatable="false">Yardım ve SSS</string>
+    <string name="rate_app_title" translatable="false">Uygulamayı değerlendir</string>
+    <string name="privacy_policy_title" translatable="false">Gizlilik politikası</string>
+    <string name="log_out" translatable="false">Çıkış yap</string>
 
 </resources>

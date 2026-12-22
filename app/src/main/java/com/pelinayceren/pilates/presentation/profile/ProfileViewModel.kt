@@ -10,7 +10,7 @@ import javax.inject.Inject
 
 data class ProfileUiState(
     val fullName: String = "Elif Yılmaz",
-    val memberSinceText: String = "Member since Nov 2026",
+    //val memberSinceText: String = "Member since Nov 2026",
     val currentWeightText: String = "58.4 kg",
     val goalWeightText: String = "55 kg",
     val heightText: String = "164 cm",
@@ -76,6 +76,43 @@ class ProfileViewModel @Inject constructor() : ViewModel() {
         _uiState.update { state ->
             val isTr = state.languageText == "Türkçe"
             state.copy(languageText = if (isTr) "English" else "Türkçe")
+        }
+    }
+    fun updateProfile(
+        fullName: String,
+        currentWeight: String,
+        goalWeight: String,
+        height: String
+    ) {
+        _uiState.update { state ->
+            state.copy(
+                fullName = fullName.ifBlank { state.fullName },
+                currentWeightText = currentWeight.ifBlank { state.currentWeightText },
+                goalWeightText = goalWeight.ifBlank { state.goalWeightText },
+                heightText = height.ifBlank { state.heightText }
+            )
+        }
+    }
+
+    fun selectPlan(
+        title: String,
+        subtitle: String,
+        progressText: String,
+        progressFraction: Float
+    ) {
+        _uiState.update { state ->
+            state.copy(
+                activePlanTitle = title,
+                activePlanSubtitle = subtitle,
+                planProgressText = progressText,
+                planProgressFraction = progressFraction
+            )
+        }
+    }
+
+    fun updateReminderSchedule(schedule: String) {
+        _uiState.update { state ->
+            state.copy(remindersScheduleText = schedule)
         }
     }
 }
