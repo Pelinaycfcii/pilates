@@ -61,23 +61,35 @@ fun OnboardingFlow(
                 onContinue = viewModel::goToNextPage
             )
 
-            // ---- Sayfa 2: Boy ve Doğum Yılı ----
+
             2 -> HeightScreen(
-                // Gösterilecek bilgiler: ViewModel'den
-                firstName = uiState.firstName,       // başlıkta "Nice to meet you, Elif!"
+                firstName = uiState.firstName,
                 heightCm = uiState.heightCm,
-                birthdayYearText = uiState.birthdayYearText,
-                showBirthYearError = uiState.showBirthYearError,
-                isContinueEnabled = uiState.isBirthYearValid,
-
-
+                birthDateMillis = uiState.birthDateMillis,
+                isContinueEnabled = uiState.isBirthDateValid,
                 onHeightChange = viewModel::onHeightChange,
-                onBirthYearChange = viewModel::onBirthYearChange,
-
-
+                onBirthDateSelected = viewModel::onBirthDateSelected,
+                onBack = viewModel::goToPreviousPage,
+                onContinue = viewModel::goToNextPage
+            )
+            3 -> WeightScreen(
+                weightKg = uiState.weightKg,
+                goalWeightKg = uiState.goalWeightKg,
+                isContinueEnabled = uiState.isWeightValid,
+                onWeightChange = viewModel::onWeightChange,
+                onGoalWeightChange = viewModel::onGoalWeightChange,
                 onBack = viewModel::goToPreviousPage,
 
-                onContinue = onFinished
+                onContinue = viewModel::goToNextPage
+            )
+            4 -> PlanReadyScreen(
+                firstName = uiState.firstName,
+                weightKg = uiState.weightKg,
+                goalWeightKg = uiState.goalWeightKg,
+                goalDate = uiState.goalDate,
+                onBack = viewModel::goToPreviousPage,
+                onStart = onFinished
+                // onboarding burada biter
             )
         }
     }

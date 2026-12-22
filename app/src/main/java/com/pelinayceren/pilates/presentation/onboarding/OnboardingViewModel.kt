@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
+import kotlin.collections.copy
+import kotlin.math.roundToInt
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(): ViewModel() {
@@ -23,21 +25,32 @@ class OnboardingViewModel @Inject constructor(): ViewModel() {
     }
 
     fun onHeightChange(value: Int) {
-        _uiState.update { it.copy(heightCm = value.coerceIn(140, 120)) }
+        _uiState.update { it.copy(heightCm = value.coerceIn(140, 210)) }
     }
 
-    fun onBirthYearChange(value: String) {
-        if (value.length <= 4 && value.all { it.isDigit() }) {
-            _uiState.update { it.copy(birthdayYearText = value) }
-        }
+    fun onBirthDateSelected(millis: Long?) {
+        _uiState.update { it.copy(birthDateMillis = millis) }
     }
+
+
 
     fun goToPreviousPage() {
         if (_uiState.value.pageIndex > 0) {
             _uiState.update { it.copy(pageIndex = it.pageIndex - 1) }
         }
     }
-        fun goToNextPage() {
-            _uiState.update { it.copy(pageIndex = it.pageIndex + 1) }
-        }
+
+    fun goToNextPage() {
+        _uiState.update { it.copy(pageIndex = it.pageIndex + 1) }
     }
+
+    fun onWeightChange(value: Float) {
+        val rounded = (value * 10).roundToInt() / 10f
+        _uiState.update { it.copy(weightKg = rounded.coerceIn(35f, 200f)) }
+    }
+
+    fun onGoalWeightChange(value: Float) {
+        val rounded = (value * 10).roundToInt() / 10f
+        _uiState.update { it.copy(goalWeightKg = rounded.coerceIn(35f, 200f)) }
+    }
+}

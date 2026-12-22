@@ -189,6 +189,7 @@ object CoreCalmSize {
     val PlayerSideButton = 48.dp
     /** Küçük ikonlar (özellik maddeleri, etiketler) */
     val IconSmall        = 18.dp
+    val ChartHeight      = 140.dp
 }
 
 private val CoreCalmShapes = Shapes(

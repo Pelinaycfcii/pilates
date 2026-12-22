@@ -67,7 +67,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     userName: String = "Ceren",
     todayAffirmation: String = "Aldığım her nefeste bedenim daha da güçleniyor.",
-    onAffirmationClick: () -> Unit = {}
+    onAffirmationClick: () -> Unit = {},
 ) {
     val greeting = remember { turkishTimeGreeting(LocalTime.now().hour) }
     val days = remember {

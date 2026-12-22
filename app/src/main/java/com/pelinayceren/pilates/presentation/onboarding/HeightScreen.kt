@@ -1,7 +1,9 @@
 package com.pelinayceren.pilates.presentation.onboarding
-import android.R.attr.contentDescription
-import android.R.attr.tint
+
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,30 +11,39 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.pelinayceren.pilates.R
 import com.pelinayceren.pilates.core.CoreCalmColors
@@ -42,37 +53,35 @@ import com.pelinayceren.pilates.core.CoreCalmSpacing
 import com.pelinayceren.pilates.core.CoreCalmTextStyles
 import com.pelinayceren.pilates.core.CoreCalmTheme
 import com.pelinayceren.pilates.core.components.StepProgressBar
-import java.time.Year
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
-/**
- * Onboarding 3: Boy ve Doğum Yılı ekranı.
- * Bu ekran SADECE GÖSTERİR. Bilgileri tutmaz; hepsi OnboardingViewModel'de.
- */
 
 @Composable
 fun HeightScreen(
     firstName: String,
     heightCm: Int,
-    birthdayYearText: String,
-    showBirthYearError: Boolean,
+    birthDateMillis: Long?,                     // seçilen doğum tarihi (null: seçilmedi)
     isContinueEnabled: Boolean,
     onHeightChange: (Int) -> Unit,
-    onBirthYearChange: (String) -> Unit,
+    onBirthDateSelected: (Long?) -> Unit,       // "kullanıcı takvimden tarih seçti" haberi
     onBack: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(CoreCalmColors.Background)
-            .statusBarsPadding()      // saat/pil çubuğunun altında kalmasın
-            .navigationBarsPadding()  // alt gezinme çubuğunun altında kalmasın
-            .imePadding()             // klavye açılınca içerik yukarı kalksın
+            .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(horizontal = CoreCalmSpacing.lg)
+        // Klavye artık açılmadığı için imePadding() gerekmiyor
     ) {
-        // ---- Üst çubuk: geri oku + ilerleme (2. adım) ----
+        // ---- Üst çubuk ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(
@@ -86,15 +95,13 @@ fun HeightScreen(
                 currentStep = 2,
                 modifier = Modifier.weight(1f)
             )
-            // Sağda geri oku kadar boşluk: çubuk ortada dursun
             Spacer(Modifier.width(CoreCalmSize.MinTouchTarget))
         }
 
         Spacer(Modifier.height(CoreCalmSpacing.xl))
 
-
+        // ---- Başlık ve açıklama ----
         Text(
-
             text = stringResource(R.string.height_title, firstName),
             style = MaterialTheme.typography.displaySmall,
             color = CoreCalmColors.TextPrimary
@@ -108,7 +115,7 @@ fun HeightScreen(
 
         Spacer(Modifier.height(CoreCalmSpacing.xxl))
 
-
+        // ---- Büyük boy göstergesi ----
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
@@ -128,7 +135,7 @@ fun HeightScreen(
             )
         }
 
-
+        // ---- Kaydırıcı: 140–210 cm ----
         Slider(
             value = heightCm.toFloat(),
             onValueChange = { onHeightChange(it.roundToInt()) },
@@ -139,7 +146,6 @@ fun HeightScreen(
                 inactiveTrackColor = CoreCalmColors.SurfaceContainer
             )
         )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -150,34 +156,12 @@ fun HeightScreen(
 
         Spacer(Modifier.height(CoreCalmSpacing.xxl))
 
-
-        OutlinedTextField(
-            value = birthdayYearText,
-            onValueChange = onBirthYearChange,
-            label = { Text(stringResource(R.string.birth_year)) },
-            singleLine = true,
-            isError = showBirthYearError,
-            supportingText = {
-
-                if (showBirthYearError) Text(stringResource(R.string.birth_year_error))
-            },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
-            ),
-            shape = RoundedCornerShape(CoreCalmRadius.md),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = CoreCalmColors.Primary,
-                unfocusedBorderColor = CoreCalmColors.OutlineVariant,
-                focusedContainerColor = CoreCalmColors.SurfaceElevated,
-                unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
-                focusedLabelColor = CoreCalmColors.Secondary,
-                cursorColor = CoreCalmColors.Secondary
-            ),
-            modifier = Modifier.fillMaxWidth()
+        // ---- Doğum tarihi: dokununca takvim açılır ----
+        BirthDateField(
+            birthDateMillis = birthDateMillis,
+            onBirthDateSelected = onBirthDateSelected
         )
 
-        // Butonu en alta iten esnek boşluk
         Spacer(Modifier.weight(1f))
 
         // ---- Continue butonu ----
@@ -185,7 +169,7 @@ fun HeightScreen(
             onClick = onContinue,
             enabled = isContinueEnabled,
             colors = ButtonDefaults.buttonColors(
-                disabledContainerColor = CoreCalmColors.Disabled,   // pasifken zemin: soluk lacivert
+                disabledContainerColor = CoreCalmColors.Disabled,
                 disabledContentColor = CoreCalmColors.TextOnDark
             ),
             modifier = Modifier
@@ -198,40 +182,150 @@ fun HeightScreen(
     }
 }
 
+/**
+ * Doğum tarihi alanı. Klavyeyle yazılmaz; dokununca takvim penceresi açılır.
+ */
+@Composable
+private fun BirthDateField(
+    birthDateMillis: Long?,
+    onBirthDateSelected: (Long?) -> Unit
+) {
+    // Takvim penceresi açık mı? Bu sadece GÖRÜNÜMLE ilgili geçici bir bilgi,
+    // kullanıcının verisi değil. Bu yüzden ViewModel'de değil, burada tutuyoruz.
+    var showPicker by remember { mutableStateOf(false) }
 
+    // Seçilen tarihi "15.03.1998" şeklinde yazıya çevir
+    val dateText = remember(birthDateMillis) {
+        birthDateMillis?.let { formatBirthDate(it) } ?: ""
+    }
 
-// ---- İki önizleme: boş hali ve hatalı yıl girilmiş hali ----
+    OutlinedTextField(
+        value = dateText,
+        onValueChange = { },               // klavyeyle değiştirilemez
+        readOnly = true,                   // klavye açılmasın
+        label = { Text(stringResource(R.string.birth_date)) },
+        placeholder = { Text(stringResource(R.string.birth_date_placeholder)) },
+        trailingIcon = {
+            Icon(
+                painter = painterResource(R.drawable.calendar_today),
+                contentDescription = stringResource(R.string.select_date),
+                tint = CoreCalmColors.Secondary
+            )
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(CoreCalmRadius.md),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = CoreCalmColors.Primary,
+            unfocusedBorderColor = CoreCalmColors.OutlineVariant,
+            focusedContainerColor = CoreCalmColors.SurfaceElevated,
+            unfocusedContainerColor = CoreCalmColors.SurfaceElevated,
+            focusedLabelColor = CoreCalmColors.Secondary
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            // Yazı alanları normal tıklamayı kendileri yakalıyor, Modifier.clickable çalışmıyor.
+            // Dokunmayı yazı alanından ÖNCE yakalayıp takvimi açıyoruz.
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(pass = PointerEventPass.Initial)
+                    val up = waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                    if (up != null) showPicker = true
+                }
+            }
+    )
 
-@Preview(name = "Boş", showBackground = true, showSystemUi = true)
+    if (showPicker) {
+        BirthDatePickerDialog(
+            initialSelectedDateMillis = birthDateMillis,
+            onDateSelected = onBirthDateSelected,
+            onDismiss = { showPicker = false }
+        )
+    }
+}
+
+/**
+ * Ekranın ortasında açılan takvim penceresi.
+ * Sadece 13–100 yaş aralığındaki tarihler seçilebilir.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BirthDatePickerDialog(
+    initialSelectedDateMillis: Long?,
+    onDateSelected: (Long?) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val today = remember { LocalDate.now() }
+    val oldestAllowed = today.minusYears(100)      // en fazla 100 yaş
+    val youngestAllowed = today.minusYears(13)     // en az 13 yaş
+
+    val datePickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initialSelectedDateMillis,
+        // Takvim bugünden değil, 25 yıl önceden açılsın: kullanıcı yıllarca geri kaydırmasın
+        initialDisplayedMonthMillis = initialSelectedDateMillis
+            ?: today.minusYears(25).toEpochMillisUtc(),
+        yearRange = oldestAllowed.year..youngestAllowed.year,
+        selectableDates = object : SelectableDates {
+            // Aralık dışındaki günler soluk görünür ve seçilemez
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                val date = utcTimeMillis.toLocalDateUtc()
+                return !date.isBefore(oldestAllowed) && !date.isAfter(youngestAllowed)
+            }
+
+            override fun isSelectableYear(year: Int): Boolean =
+                year in oldestAllowed.year..youngestAllowed.year
+        }
+    )
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onDateSelected(datePickerState.selectedDateMillis)   // ViewModel'e haber ver
+                    onDismiss()                                          // pencereyi kapat
+                },
+                enabled = datePickerState.selectedDateMillis != null     // gün seçilmeden OK basılmasın
+            ) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+        colors = DatePickerDefaults.colors(containerColor = CoreCalmColors.SurfaceElevated)
+    ) {
+        DatePicker(
+            state = datePickerState,
+            colors = DatePickerDefaults.colors(containerColor = CoreCalmColors.SurfaceElevated)
+        )
+    }
+}
+
+// ---- Tarih yardımcıları ----
+// Takvim tarihleri UTC'ye göre gece yarısı olarak verir. Hep UTC'de çeviriyoruz ki gün kaymasın.
+
+private fun Long.toLocalDateUtc(): LocalDate =
+    Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+
+private fun LocalDate.toEpochMillisUtc(): Long =
+    atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+private fun formatBirthDate(millis: Long): String =
+    millis.toLocalDateUtc().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
+
+@Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun HeightScreenPreview() {
     CoreCalmTheme {
         HeightScreen(
             firstName = "Elif",
             heightCm = 165,
-            birthdayYearText = "",
-            showBirthYearError = false,
+            birthDateMillis = null,
             isContinueEnabled = false,
             onHeightChange = {},
-            onBirthYearChange = {},
-            onBack = {},
-            onContinue = {}
-        )
-    }
-}
-
-@Preview(name = "Hatalı yıl", showBackground = true, showSystemUi = true)
-@Composable
-private fun HeightScreenErrorPreview() {
-    CoreCalmTheme {
-        HeightScreen(
-            firstName = "Elif",
-            heightCm = 172,
-            birthdayYearText = "1850",
-            showBirthYearError = true,
-            isContinueEnabled = false,
-            onHeightChange = {},
-            onBirthYearChange = {},
+            onBirthDateSelected = {},
             onBack = {},
             onContinue = {}
         )
