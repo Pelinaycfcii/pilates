@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
+
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -55,6 +57,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
 
     testImplementation(libs.junit)
 
