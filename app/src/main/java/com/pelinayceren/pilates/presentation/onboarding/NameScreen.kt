@@ -31,12 +31,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.pelinayceren.pilates.R
-import com.pelinayceren.pilates.core.CoreCalmColors
-import com.pelinayceren.pilates.core.CoreCalmRadius
-import com.pelinayceren.pilates.core.CoreCalmSize
-import com.pelinayceren.pilates.core.CoreCalmSpacing
-import com.pelinayceren.pilates.core.CoreCalmTheme
 import com.pelinayceren.pilates.core.components.StepProgressBar
+import com.pelinayceren.pilates.core.theme.CoreCalmColors
+import com.pelinayceren.pilates.core.theme.CoreCalmRadius
+import com.pelinayceren.pilates.core.theme.CoreCalmSize
+import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
+import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 
 /**
  * Onboarding 2: Ad Soyad ekranı.

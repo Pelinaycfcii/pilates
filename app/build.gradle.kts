@@ -1,55 +1,54 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    kotlin("plugin.serialization") version "2.4.10"
-    //alias(libs.plugins.kotlin.serialization)           // ✅ sürüm "kotlin" satırından gelir
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
- }
 
+    id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.20"
 
-
+}
 
 android {
-namespace = "com.pelinayceren.pilates"
-compileSdk {
-version = release(37)
-}
+    namespace = "com.pelinayceren.pilates"
+    compileSdk {
+        version = release(37)
+    }
 
-defaultConfig {
-applicationId = "com.pelinayceren.pilates"
-minSdk = 26
-targetSdk = 37
-versionCode = 1
-versionName = "1.0"
+    defaultConfig {
+        applicationId = "com.pelinayceren.pilates"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
 
-testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-}
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-buildTypes {
-release {
-optimization {
-enable = true
-packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-}
-}
-}
-compileOptions {
-sourceCompatibility = JavaVersion.VERSION_17
-targetCompatibility = JavaVersion.VERSION_17
-}
-buildFeatures {
-compose = true
-}
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        compose = true
+    }
 }
 
 dependencies {
-    implementation("androidx.navigation:navigation-compose:2.10.2")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("androidx.hilt:hilt-lifecycle-viewmodel-compose:1.4.0")
-    ksp("androidx.room:room-compiler:2.5.0")
-    implementation("com.google.dagger:hilt-android:2.61")
-    ksp("com.google.dagger:hilt-android-compiler:2.61")
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.hilt.android.v261)
+    ksp(libs.hilt.android.compiler.v261)
+    ksp(libs.kotlin.metadata.jvm)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -58,8 +57,17 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation("androidx.datastore:datastore-preferences-rxjava2:1.3.0")
+    implementation("androidx.datastore:datastore-preferences-rxjava3:1.3.0")
+    implementation("androidx.datastore:datastore:1.3.0")
+    implementation("androidx.datastore:datastore-core:1.3.0")
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
+
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

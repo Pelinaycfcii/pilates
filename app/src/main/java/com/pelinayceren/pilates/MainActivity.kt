@@ -4,9 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.pelinayceren.pilates.core.CoreCalmTheme
 import com.pelinayceren.pilates.core.navigation.AppNavHost
-import com.pelinayceren.pilates.presentation.onboarding.OnboardingFlow
+import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -17,10 +16,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             CoreCalmTheme {
                 AppNavHost()
-                //OnboardingFlow(onFinished = { })
             }
         }
     }
 }
-
-

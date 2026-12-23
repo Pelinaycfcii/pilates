@@ -9,8 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.pelinayceren.pilates.core.CoreCalmColors
-import com.pelinayceren.pilates.core.CoreCalmSpacing
+import com.pelinayceren.pilates.core.theme.CoreCalmColors
+import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
 
 /** Onboarding üst çubuğu: ilk currentStep parça dolu, kalanlar boş. */
 @Composable
