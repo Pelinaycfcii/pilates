@@ -36,9 +36,8 @@
     <string name="plan_chip_level">Beginner</string>
     <string name="plan_chip_duration">12 min/day</string>
     <string name="start_journey">Start My Journey</string>
-    <string name="get_started_btn">Antrenmana Başla</string>
-   // proil içinn
-    <!-- Profil Ekranı -->
+
+
     <string name="profile_title" translatable="false">Profil</string>
     <string name="settings_cd" translatable="false">Ayarlar</string>
     <string name="edit_profile" translatable="false">Profili düzenle</string>
@@ -60,5 +59,28 @@
     <string name="rate_app_title" translatable="false">Uygulamayı değerlendir</string>
     <string name="privacy_policy_title" translatable="false">Gizlilik politikası</string>
     <string name="log_out" translatable="false">Çıkış yap</string>
+    <string name="get_started_btn">Get Started</string>
+    <!-- Auth -->
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="sign_in_title">Welcome back</string>
+    <string name="sign_in_subtitle">Log in to continue your practice.</string>
+    <string name="email">Email</string>
+    <string name="email_placeholder">you@example.com</string>
+    <string name="password">Password</string>
+    <string name="password_placeholder">Enter your password</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="log_in">Log in</string>
+    <string name="no_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign up</string>
+    <!-- Auth hataları -->
+    <string name="error_invalid_credentials">Email or password is incorrect.</string>
+    <string name="error_email_in_use">An account with this email already exists.</string>
+    <string name="error_weak_password">Password must be at least 6 characters.</string>
+    <string name="error_network">Check your internet connection and try again.</string>
+    <string name="error_too_many_requests">Too many attempts. Please try again later.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_enter_email_first">Enter your email first.</string>
+    <string name="reset_email_sent">We sent a password reset link to your email.</string>
 
 </resources>
