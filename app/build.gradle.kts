@@ -5,6 +5,8 @@ plugins {
     id("com.google.dagger.hilt.android")
 
     id("com.google.gms.google-services")
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.20"
+
 }
 
 android {
@@ -57,9 +59,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
 
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
-
+    implementation("androidx.datastore:datastore-preferences-rxjava2:1.3.0")
+    implementation("androidx.datastore:datastore-preferences-rxjava3:1.3.0")
+    implementation("androidx.datastore:datastore:1.3.0")
+    implementation("androidx.datastore:datastore-core:1.3.0")
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
-
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
