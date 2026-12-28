@@ -20,6 +20,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsScreen
 import com.pelinayceren.pilates.presentation.affirmations.DailyAffirmationsViewModel
+import com.pelinayceren.pilates.presentation.auth.SignInRoute
+import com.pelinayceren.pilates.presentation.auth.SignUpRoute
 import com.pelinayceren.pilates.presentation.common.DiscoverScreen
 import com.pelinayceren.pilates.presentation.common.ProgressScreen
 import com.pelinayceren.pilates.presentation.home.HomeScreen
@@ -44,8 +46,14 @@ fun AppNavHost(
 
     val showBottomBar = currentRoute in topLevelRoutes.map { it.title }
 
-
-    val isOnboarding = currentRoute == PilatesRoutes.ONBOARDING.title
+    // Bu ekranlarda kenar boşluğu olmasın (ekranın tamamını kaplasınlar)
+    val fullScreenRoutes = setOf(
+        PilatesRoutes.ONBOARDING.title,
+        //PilatesRoutes.WORKOUT_PLAYER.title,
+        PilatesRoutes.SIGN_IN.title,
+        PilatesRoutes.SIGN_UP.title
+    )
+    val isFullScreen = currentRoute in fullScreenRoutes
 
     Scaffold(
         modifier = modifier,
@@ -58,7 +66,7 @@ fun AppNavHost(
                             selected = selected,
                             onClick = {
                                 navController.navigate(destination.title) {
-                                    // ← DEĞİŞTİ: Başlangıç ekranı artık onboarding ve bitince
+                                    // Başlangıç ekranı onboarding/giriş ve bitince
                                     // geçmişten siliniyor. Bu yüzden HOME'a göre ayarlıyoruz.
                                     popUpTo(PilatesRoutes.HOME.title) {
                                         saveState = true
@@ -83,8 +91,8 @@ fun AppNavHost(
         AppNavHostContent(
             affirmationsViewModel = hiltViewModel(),
             navController = navController,
-            startDestination = PilatesRoutes.ONBOARDING,        // ← DEĞİŞTİ: uygulama onboarding ile başlar
-            modifier = if (isOnboarding) Modifier else Modifier.padding(contentPadding)   // ← DEĞİŞTİ
+            startDestination = PilatesRoutes.SIGN_IN,   // TEST: 9.2'de ONBOARDING'e geri alınacak
+            modifier = if (isFullScreen) Modifier else Modifier.padding(contentPadding)
         )
     }
 }
@@ -103,14 +111,11 @@ fun AppNavHostContent(
         startDestination = startDestination.title,
         modifier = modifier
     ) {
-        // ?: null gelirse ekran çökmesin diye
 
         composable(route = PilatesRoutes.ONBOARDING.title) {
             OnboardingFlow(
-
                 onFinished = {
                     navController.navigate(PilatesRoutes.HOME.title) {
-
                         popUpTo(PilatesRoutes.ONBOARDING.title) { inclusive = true }
                     }
                 }
@@ -119,6 +124,7 @@ fun AppNavHostContent(
 
         composable(route = PilatesRoutes.HOME.title) {
             HomeScreen(
+                // ?: null gelirse ekran çökmesin diye
                 todayAffirmation = affirmationsUiState.dailyAffirmation?.quote
                     ?: "Aldığım her nefeste bedenim daha da güçleniyor.",
                 onAffirmationClick = {
@@ -128,13 +134,47 @@ fun AppNavHostContent(
                 }
             )
         }
+
         composable(route = PilatesRoutes.DISCOVER.title) { DiscoverScreen() }
         composable(route = PilatesRoutes.PROGRESS.title) { ProgressScreen() }
         composable(route = PilatesRoutes.PROFILE.title) { ProfileScreen() }
+
         composable(route = PilatesRoutes.DAILY_AFFIRMATIONS.title) {
             DailyAffirmationsScreen(
                 onClose = { navController.popBackStack() },
                 viewModel = affirmationsViewModel
+            )
+        }
+
+        // ---- Giriş ----
+        composable(route = PilatesRoutes.SIGN_IN.title) {
+            SignInRoute(
+                onBack = { navController.popBackStack() },
+                onSignedIn = {
+                    // Giriş başarılı → Home. Geçmişi tamamen temizle,
+                    // böylece geri tuşuyla giriş ekranına dönülemez.
+                    navController.navigate(PilatesRoutes.HOME.title) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
+                onSignUpClick = {
+                    navController.navigate(PilatesRoutes.SIGN_UP.title)
+                }
+            )
+        }
+
+        // ---- Kayıt ----
+        composable(route = PilatesRoutes.SIGN_UP.title) {
+            SignUpRoute(
+                onBack = { navController.popBackStack() },
+                onSignedUp = {
+                    // Kayıt başarılı → şimdilik onboarding'e (9.2'de Boy ekranına bağlayacağız)
+                    navController.navigate(PilatesRoutes.ONBOARDING.title) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
+                // "Already have an account? Log in" → bir önceki ekran Sign In, oraya dön
+                onLogInClick = { navController.popBackStack() }
             )
         }
     }
