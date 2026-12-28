@@ -1,7 +1,10 @@
 package com.pelinayceren.pilates.data.auth
 
+import android.R.attr.name
+import android.R.attr.password
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.UserProfileChangeRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -48,5 +51,16 @@ class AuthRepository @Inject constructor(
     /** Çıkış yap. Anında olur, beklemeye gerek yok. */
     fun signOut() {
         auth.signOut()
+
+    }
+
+    suspend fun signUp(name: String, email: String, password: String): Result<Unit> = runCatching {
+        val result = auth.createUserWithEmailAndPassword(email, password).await()
+        val profileUpdate = UserProfileChangeRequest.Builder()
+            .setDisplayName(name)
+            .build()
+        result.user?.updateProfile(profileUpdate)?.await()
+
+        Unit
     }
 }

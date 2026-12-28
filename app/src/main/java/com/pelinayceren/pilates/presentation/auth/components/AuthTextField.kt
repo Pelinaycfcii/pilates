@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation.Companion.keyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,26 +35,23 @@ import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
 import com.pelinayceren.pilates.core.theme.CoreCalmRadius
 import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 
-/**
- * Giriş ve kayıt ekranlarında kullanılan ortak metin kutusu.
- * Üstte etiket, solda ikon. Şifreyse sağda göster/gizle butonu.
- */
+
 @Composable
 fun AuthTextField(
-    value: String,                              // kutudaki yazı
-    onValueChange: (String) -> Unit,            // kullanıcı yazınca
-    label: String,                              // üstteki etiket ("Email")
-    placeholder: String,                        // kutu boşken görünen silik yazı
-    @DrawableRes leadingIcon: Int,              // soldaki ikon (R.drawable.ic_mail)
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    @DrawableRes leadingIcon: Int? = null,
     modifier: Modifier = Modifier,
-    isPassword: Boolean = false,                // şifre kutusu mu?
-    errorText: String? = null,                  // hata varsa altta kırmızı yazı
+    isPassword: Boolean = false,
+    helperText: String? = null,
+    errorText: String? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next,      // klavyedeki sağ alt tuş: "İleri" mi "Bitti" mi
-    onImeAction: () -> Unit = {}                // o tuşa basınca ne olsun
+    imeAction: ImeAction = ImeAction.Next,
+    onImeAction: () -> Unit = {}
 ) {
-    // Şifre görünüyor mu? Sadece bu kutuyu ilgilendiren geçici bir durum,
-    // bu yüzden ViewModel'de değil burada remember ile tutuyoruz.
+
     var passwordVisible by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -77,12 +75,14 @@ fun AuthTextField(
             placeholder = {
                 Text(text = placeholder, color = CoreCalmColors.TextSecondary)
             },
-            leadingIcon = {
-                Icon(
-                    painter = painterResource(leadingIcon),
-                    contentDescription = null,          // dekoratif, etiket zaten anlatıyor
-                    tint = CoreCalmColors.TextSecondary
-                )
+            leadingIcon = leadingIcon?.let { iconId ->
+                {
+                    Icon(
+                        painter = painterResource(iconId),
+                        contentDescription = null,
+                        tint = CoreCalmColors.TextSecondary
+                    )
+                }
             },
             // Şifre kutusuysa sağa göz butonu koy, değilse hiçbir şey koyma (null)
             trailingIcon = if (isPassword) {
@@ -102,12 +102,22 @@ fun AuthTextField(
                     }
                 }
             } else null,
-            // Şifreyse ve gizliyse yazıyı ●●●● olarak göster
+
             visualTransformation =
                 if (isPassword && !passwordVisible) PasswordVisualTransformation()
                 else VisualTransformation.None,
             isError = errorText != null,
-            supportingText = errorText?.let { { Text(text = it) } },
+            supportingText = when {
+                errorText != null -> {
+                    { Text(text = errorText) }
+                }
+
+                helperText != null -> {
+                    { Text(text = helperText, color = CoreCalmColors.TextSecondary) }
+                }
+
+                else -> null
+            },
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
                 imeAction = imeAction
