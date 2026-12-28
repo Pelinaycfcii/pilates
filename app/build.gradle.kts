@@ -65,6 +65,8 @@ dependencies {
     implementation("androidx.datastore:datastore-core:1.3.0")
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("com.google.firebase:firebase-auth")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     implementation(libs.androidx.datastore.preferences)
     testImplementation(libs.junit)
 

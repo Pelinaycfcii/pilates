@@ -43,4 +43,4 @@ yarn-error.log*
 # Environment files (local configs)
 /.env.*
 
-google-services.json
+app/google-services.json
