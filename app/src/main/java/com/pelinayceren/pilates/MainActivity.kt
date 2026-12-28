@@ -17,12 +17,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CoreCalmTheme {
-               // AppNavHost()
-                SignInRoute(
-                    onBack = { Log.d("AuthTest", "Geri basıldı") },
-                    onSignedIn = { Log.d("AuthTest", "GİRİŞ BAŞARILI 🎉") },
-                    onSignUpClick = { Log.d("AuthTest", "Sign up basıldı") }
-                )
+                AppNavHost()
+
             }
         }
     }

@@ -11,4 +11,6 @@ enum class PilatesRoutes(val title: String,val icon: Int){
     PROGRESS("Gelişim",R.drawable.ic_gelisim),
     PROFILE("Profil",R.drawable.ic_profil),
     DAILY_AFFIRMATIONS("Günlük Olumlamalar", R.drawable.ic_home),
+    SIGN_IN("SignIn", R.drawable.ic_home),
+    SIGN_UP("SignUp", R.drawable.ic_home),
 }
