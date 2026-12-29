@@ -51,8 +51,7 @@ import com.pelinayceren.pilates.presentation.auth.components.AuthTextField
 /** Bağlayıcı: ViewModel ile SignUpScreen'i birbirine bağlar. */
 @Composable
 fun SignUpRoute(
-    onBack: () -> Unit,
-    onSignedUp: () -> Unit,          // kayıt başarılı → bir sonraki adım (Boy ekranı)
+    onSignedUp: () -> Unit,          // kayıt başarılı → Boy ekranı
     onLogInClick: () -> Unit,        // "Log in" → Sign In ekranına dön
     viewModel: SignUpViewModel = hiltViewModel()
 ) {
@@ -69,7 +68,6 @@ fun SignUpRoute(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
-        onBack = onBack,
         onContinue = viewModel::signUp,
         onLogInClick = onLogInClick
     )
@@ -84,7 +82,6 @@ fun SignUpScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmPasswordChange: (String) -> Unit,
-    onBack: () -> Unit,
     onContinue: () -> Unit,
     onLogInClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -105,19 +102,8 @@ fun SignUpScreen(
                 .padding(top = CoreCalmSpacing.xs),
             contentAlignment = Alignment.Center
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .size(40.dp)
-                    .background(CoreCalmColors.SurfaceContainer, CircleShape)  // bej daire
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.round_arrow_back_24),
-                    contentDescription = stringResource(R.string.back),
-                    tint = CoreCalmColors.TextPrimary
-                )
-            }
+
+
 
             // 3 adımın 1.'si: Sign Up → Boy → Kilo
             StepProgressBar(currentStep = 1, totalSteps = 3)
@@ -288,7 +274,7 @@ private fun SignUpScreenPreview() {
             onEmailChange = {},
             onPasswordChange = {},
             onConfirmPasswordChange = {},
-            onBack = {},
+            //onBack = {},
             onContinue = {},
             onLogInClick = {}
         )
