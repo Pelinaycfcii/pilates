@@ -9,12 +9,14 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 data class ProfileUiState(
-    val fullName: String = "Elif Yılmaz",
+    val fullName: String = "",
+    val isLoading: Boolean = false,
     //val memberSinceText: String = "Member since Nov 2026",
+    val email: String = "",
     val currentWeightText: String = "58.4 kg",
     val goalWeightText: String = "55 kg",
     val heightText: String = "164 cm",
-    val activePlanTitle: String = "Flat Belly in 28 Days",
+    val activePlanTitle: String = "",
     val activePlanSubtitle: String = "Beginner • 5x per week",
     val planProgressText: String = "5/28 days",
     val planProgressFraction: Float = 5f / 28f,
@@ -27,6 +29,7 @@ data class ProfileUiState(
     val unitsText: String = "kg, cm",
     val languageText: String = "Türkçe",
     val healthSyncEnabled: Boolean = false,
+    val errorMessage: String? = null,
     val versionText: String = "v1.0.0"
 )
 

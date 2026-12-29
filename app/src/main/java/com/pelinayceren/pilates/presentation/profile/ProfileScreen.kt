@@ -1,5 +1,6 @@
 package com.pelinayceren.pilates.presentation.profile
 
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -26,16 +27,23 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,11 +56,6 @@ import com.pelinayceren.pilates.core.theme.CoreCalmRadius
 import com.pelinayceren.pilates.core.theme.CoreCalmSize
 import com.pelinayceren.pilates.core.theme.CoreCalmSpacing
 import com.pelinayceren.pilates.core.theme.CoreCalmTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun ProfileScreen(
@@ -69,42 +72,55 @@ fun ProfileScreen(
     onLogoutClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    //val context = androidx.compose.ui.platform.LocalContext.current
-    //var activeOverlay by androidx.compose.runtime.remember {
-        //androidx.compose.runtime.mutableStateOf<ProfileOverlay?>(null)
     val context = LocalContext.current
     var activeOverlay by remember { mutableStateOf<ProfileOverlay?>(null) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(uiState.errorMessage) {
+        val msg = uiState.errorMessage
+        if (!msg.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(msg)
+        }
+    }
 
-    ProfileScreenContent(
-        uiState = uiState,
-        modifier = modifier,
-        onSettingsClick = onSettingsClick,
-        onEditProfileClick = onEditProfileClick ?: { activeOverlay = ProfileOverlay.EditProfile },
-        onChangePlanClick = onChangePlanClick ?: { activeOverlay = ProfileOverlay.ChangePlan },
-        onPremiumClick = onPremiumClick,
-        onRemindersClick = onRemindersClick ?: { activeOverlay = ProfileOverlay.Reminders },
-        onVoiceGuidanceChange = viewModel::toggleVoiceGuidance,
-        onRestDurationClick = viewModel::cycleRestDuration,
-        onCountdownClick = viewModel::cycleCountdown,
-        onUnitsClick = viewModel::toggleUnits,
-        onLanguageClick = viewModel::toggleLanguage,
-        onHealthSyncChange = viewModel::toggleHealthSync,
-        onHelpClick = onHelpClick ?: { activeOverlay = ProfileOverlay.HelpFaq },
-        onRateClick = onRateClick ?: {
-            android.widget.Toast
-                .makeText(
-                    context,
-                    "Değerlendirme yakında Google Play'de aktif olacak.",
-                    android.widget.Toast.LENGTH_SHORT
-                )
-                .show()
-        },
-        onPrivacyClick = onPrivacyClick ?: {
-            activeOverlay = ProfileOverlay.PrivacyPolicy
-        },
-        onLogoutClick = { activeOverlay = ProfileOverlay.LogoutConfirm }
-    )
+    Box(modifier = modifier.fillMaxSize()) {
+        ProfileScreenContent(
+            uiState = uiState,
+            modifier = Modifier.fillMaxSize(),
+            onSettingsClick = onSettingsClick,
+            onEditProfileClick = onEditProfileClick ?: { activeOverlay = ProfileOverlay.EditProfile },
+            onChangePlanClick = onChangePlanClick ?: { activeOverlay = ProfileOverlay.ChangePlan },
+            onPremiumClick = onPremiumClick,
+            onRemindersClick = onRemindersClick ?: { activeOverlay = ProfileOverlay.Reminders },
+            onVoiceGuidanceChange = viewModel::toggleVoiceGuidance,
+            onRestDurationClick = viewModel::cycleRestDuration,
+            onCountdownClick = viewModel::cycleCountdown,
+            onUnitsClick = viewModel::toggleUnits,
+            onLanguageClick = viewModel::toggleLanguage,
+            onHealthSyncChange = viewModel::toggleHealthSync,
+            onHelpClick = onHelpClick ?: { activeOverlay = ProfileOverlay.HelpFaq },
+            onRateClick = onRateClick ?: {
+                Toast
+                    .makeText(
+                        context,
+                        "Değerlendirme yakında Google Play'de aktif olacak.",
+                        Toast.LENGTH_SHORT
+                    )
+                    .show()
+            },
+            onPrivacyClick = onPrivacyClick ?: {
+                activeOverlay = ProfileOverlay.PrivacyPolicy
+            },
+            onLogoutClick = { activeOverlay = ProfileOverlay.LogoutConfirm }
+        )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = CoreCalmSpacing.md, vertical = CoreCalmSpacing.sm)
+        )
+    }
 
     ProfileOverlayHost(
         overlay = activeOverlay,
@@ -188,7 +204,7 @@ private fun ProfileScreenContent(
                     Spacer(modifier = Modifier.height(CoreCalmSpacing.xs))
 
                     Text(
-                        text = uiState.fullName,
+                        text = uiState.fullName.ifBlank { "Profil" },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = CoreCalmColors.TextPrimary
@@ -254,7 +270,7 @@ private fun ProfileScreenContent(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = uiState.activePlanTitle,
+                                text = uiState.activePlanTitle.ifBlank { stringResource(R.string.change_plan) },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = CoreCalmColors.TextOnDark

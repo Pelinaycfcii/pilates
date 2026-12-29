@@ -30,12 +30,15 @@ class AuthRepository @Inject constructor(
         awaitClose { auth.removeAuthStateListener(listener) } // kimse dinlemeyince bırak
     }
 
+    /** Yeni hesap oluştur. */
+    suspend fun signUp(email: String, password: String): Result<Unit> = runCatching {
+        auth.createUserWithEmailAndPassword(email, password).await()
 
+    }
 
     /** Var olan hesapla giriş yap. */
     suspend fun signIn(email: String, password: String): Result<Unit> = runCatching {
         auth.signInWithEmailAndPassword(email, password).await()
-
     }
 
     /** Şifre sıfırlama e-postası gönder. */
@@ -56,7 +59,5 @@ class AuthRepository @Inject constructor(
             .setDisplayName(name)
             .build()
         result.user?.updateProfile(profileUpdate)?.await()
-
-
     }
 }
