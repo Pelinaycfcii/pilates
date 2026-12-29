@@ -64,7 +64,7 @@
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
     <string name="sign_in_title">Welcome back</string>
-    <string name="sign_in_subtitle">Log in to continue your practice.</string>
+    <string name="sign_in_subtitle">Your body, your pace. Log in to continue.</string>
     <string name="email">Email</string>
     <string name="email_placeholder">you@example.com</string>
     <string name="password">Password</string>
@@ -96,4 +96,5 @@
     <string name="error_passwords_dont_match">Passwords don\'t match.</string>
     <string name="last_name_label">Last name</string>
     <string name="password_hint">At least 8 characters</string>
+    <string name="app_brand">Core &amp; Calm</string>
 </resources>
