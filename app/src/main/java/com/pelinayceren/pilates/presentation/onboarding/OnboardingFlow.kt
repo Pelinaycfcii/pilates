@@ -40,56 +40,37 @@ fun OnboardingFlow(
         when (page) {
 
             // ---- Sayfa 0: Karşılama ----
-            0 -> OnboardingScreen(
-                // "Get Started"a basılınca bir sonraki sayfaya geç
-                onGetStarted = viewModel::goToNextPage
-            )
-
-            // ---- Sayfa 1: Ad Soyad ----
-            1 -> NameScreen(
-                // Gösterilecek bilgiler: ViewModel'den
-                firstName = uiState.firstName,
-                lastName = uiState.lastName,
-                isContinueEnabled = uiState.isNameValid,
-
-                // Kullanıcı yazınca: ViewModel'e haber ver
-                onFirstNameChange = viewModel::onFirstNameChange,
-                onLastNameChange = viewModel::onLastNameChange,
-
-                // Sayfa geçişleri
-                onBack = viewModel::goToPreviousPage,
-                onContinue = viewModel::goToNextPage
-            )
-
-
-            2 -> HeightScreen(
+            0 -> HeightScreen(
                 firstName = uiState.firstName,
                 heightCm = uiState.heightCm,
                 birthDateMillis = uiState.birthDateMillis,
                 isContinueEnabled = uiState.isBirthDateValid,
                 onHeightChange = viewModel::onHeightChange,
                 onBirthDateSelected = viewModel::onBirthDateSelected,
-                onBack = viewModel::goToPreviousPage,
+                onBack = viewModel::goToPreviousPage,   // ilk sayfa: bir şey yapmaz
                 onContinue = viewModel::goToNextPage
             )
-            3 -> WeightScreen(
+
+            // ---- Sayfa 1: Kilo ----
+            1 -> WeightScreen(
                 weightKg = uiState.weightKg,
                 goalWeightKg = uiState.goalWeightKg,
                 isContinueEnabled = uiState.isWeightValid,
                 onWeightChange = viewModel::onWeightChange,
                 onGoalWeightChange = viewModel::onGoalWeightChange,
                 onBack = viewModel::goToPreviousPage,
-
                 onContinue = viewModel::goToNextPage
             )
-            4 -> PlanReadyScreen(
+
+            // ---- Sayfa 2: Plan hazır (onboarding burada biter) ----
+            2 -> PlanReadyScreen(
                 firstName = uiState.firstName,
                 weightKg = uiState.weightKg,
                 goalWeightKg = uiState.goalWeightKg,
                 goalDate = uiState.goalDate,
                 onBack = viewModel::goToPreviousPage,
-                onStart = onFinished
-                // onboarding burada biter
+                // Önce DataStore'a "bitti" yaz, sonra Home'a geç
+                onStart = { viewModel.completeOnboarding(onDone = onFinished) }
             )
         }
     }

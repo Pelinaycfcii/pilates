@@ -1,6 +1,7 @@
 package com.pelinayceren.pilates.presentation.auth
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,12 +33,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -50,7 +55,7 @@ import com.pelinayceren.pilates.core.theme.CoreCalmTheme
 import com.pelinayceren.pilates.presentation.auth.components.AuthTextField
 @Composable
 fun SignInRoute(
-    onBack: () -> Unit,
+
     onSignedIn: () -> Unit,
     onSignUpClick: () -> Unit,
     viewModel: SignInViewModel = hiltViewModel()
@@ -80,7 +85,7 @@ fun SignInRoute(
         errorMessage = uiState.errorMessage?.let { stringResource(it) },
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
-        onBack = onBack,
+       // onBack = onBack,
         onLogin = viewModel::signIn,
         onForgotPassword = viewModel::sendPasswordReset,
         onSignUpClick = onSignUpClick
@@ -96,7 +101,6 @@ fun SignInScreen(
     errorMessage: String?,
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
-    onBack: () -> Unit,
     onLogin: () -> Unit,
     onForgotPassword: () -> Unit,
     onSignUpClick: () -> Unit,
@@ -106,49 +110,69 @@ fun SignInScreen(
         modifier = modifier
             .fillMaxSize()
             .background(CoreCalmColors.Background)
-            .systemBarsPadding()     // durum çubuğu ve alt çubukla çakışmasın
-            .imePadding()            // klavye açılınca içerik yukarı kaysın
+            .systemBarsPadding()
+            .imePadding()
             .padding(horizontal = CoreCalmSpacing.xl)
     ) {
 
-        // ---- Geri butonu ----
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .padding(top = CoreCalmSpacing.xs)
-                .offset(x = (-12).dp)   // ikonu yazılarla aynı hizaya çekmek için
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.round_arrow_back_24),
-                contentDescription = stringResource(R.string.back),
-                tint = CoreCalmColors.TextPrimary
-            )
-        }
-
-        // ---- Orta kısım: kaydırılabilir (küçük ekranda klavye açılınca sığsın) ----
+        // ---- Orta kısım (kaydırılabilir) ----
         Column(
             modifier = Modifier
-                .weight(1f)                         // kalan bütün boşluğu kapla
-                .verticalScroll(rememberScrollState())
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Spacer(Modifier.height(CoreCalmSpacing.xl))
+
+            // ---- Görsel ----
+            Image(
+                painter = painterResource(R.drawable.sign_in_hero),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(160.dp)
+                    .clip(RoundedCornerShape(CoreCalmRadius.xl))
+            )
+
             Spacer(Modifier.height(CoreCalmSpacing.md))
+
+            // ---- Logo: damla + "Core & Calm" ----
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_drop),
+                    contentDescription = null,
+                    tint = CoreCalmColors.TextPrimary,
+                    modifier = Modifier.size(CoreCalmSize.IconSmall)
+                )
+                Spacer(Modifier.width(CoreCalmSpacing.xxs))
+                Text(
+                    text = stringResource(R.string.app_brand),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = CoreCalmColors.TextPrimary
+                )
+            }
+
+            Spacer(Modifier.height(CoreCalmSpacing.xs))
 
             Text(
                 text = stringResource(R.string.sign_in_title),
                 style = MaterialTheme.typography.headlineLarge,
-                color = CoreCalmColors.TextPrimary
+                color = CoreCalmColors.TextPrimary,
+                textAlign = TextAlign.Center
             )
 
             Spacer(Modifier.height(CoreCalmSpacing.xs))
 
             Text(
                 text = stringResource(R.string.sign_in_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
-                color = CoreCalmColors.TextSecondary
+                style = MaterialTheme.typography.bodyMedium,
+                color = CoreCalmColors.Secondary,
+                textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(CoreCalmSpacing.xxl))
+            Spacer(Modifier.height(48.dp))   // başlık ile kutular arası büyük boşluk
 
+            // ---- Kutular (AuthTextField zaten tam genişlik) ----
             AuthTextField(
                 value = email,
                 onValueChange = onEmailChange,
@@ -156,7 +180,7 @@ fun SignInScreen(
                 placeholder = stringResource(R.string.email_placeholder),
                 leadingIcon = R.drawable.ic_mail,
                 keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next          // klavyede "İleri" → şifre kutusuna geçer
+                imeAction = ImeAction.Next
             )
 
             Spacer(Modifier.height(CoreCalmSpacing.md))
@@ -168,34 +192,36 @@ fun SignInScreen(
                 placeholder = stringResource(R.string.password_placeholder),
                 leadingIcon = R.drawable.ic_lock,
                 isPassword = true,
-                imeAction = ImeAction.Done,         // klavyede "Bitti"
-                onImeAction = { if (isLoginEnabled) onLogin() }  // "Bitti"ye basınca giriş yap
+                imeAction = ImeAction.Done,
+                onImeAction = { if (isLoginEnabled) onLogin() }
             )
 
-            // ---- Şifremi unuttum (sağa yaslı) ----
+            // ---- Şifremi unuttum (sağa yaslı, küçük) ----
             TextButton(
                 onClick = onForgotPassword,
                 modifier = Modifier.align(Alignment.End)
             ) {
                 Text(
                     text = stringResource(R.string.forgot_password),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = CoreCalmColors.Primary
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CoreCalmColors.Secondary
                 )
             }
 
-            // ---- Hata mesajı (sadece varsa) ----
+            // ---- Hata mesajı (varsa) ----
             if (errorMessage != null) {
-                Spacer(Modifier.height(CoreCalmSpacing.xs))
                 Text(
                     text = errorMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CoreCalmColors.Error
+                    color = CoreCalmColors.Error,
+                    textAlign = TextAlign.Center
                 )
             }
-        }
 
-        // ---- Alt kısım: buton + kayıt linki ----
+            Spacer(Modifier.height(CoreCalmSpacing.md))
+        }   // ← orta Column kapanışı
+
+        // ---- Alt kısım: önce buton, sonra kayıt linki ----
         Button(
             onClick = onLogin,
             enabled = isLoginEnabled,
@@ -210,7 +236,6 @@ fun SignInScreen(
                 disabledContentColor = CoreCalmColors.TextOnDark
             )
         ) {
-            // Bekliyorsak yazı yerine dönen yuvarlak göster
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(22.dp),
@@ -243,7 +268,7 @@ fun SignInScreen(
                     text = stringResource(R.string.sign_up),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = CoreCalmColors.Primary
+                    color = CoreCalmColors.Secondary
                 )
             }
         }
@@ -263,7 +288,7 @@ private fun SignInScreenPreview() {
             errorMessage = null,
             onEmailChange = {},
             onPasswordChange = {},
-            onBack = {},
+            //onBack = {},
             onLogin = {},
             onForgotPassword = {},
             onSignUpClick = {}
