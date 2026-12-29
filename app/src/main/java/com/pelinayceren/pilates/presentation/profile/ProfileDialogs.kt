@@ -41,6 +41,14 @@ sealed interface ProfileOverlay {
     data object LogoutConfirm : ProfileOverlay
 }
 
+private data class PlanOption(
+    val title: String,
+    val subtitle: String,
+    val progressText: String,
+    val fraction: Float,
+    val legacyProgressTokens: Set<String> = emptySet()
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileOverlayHost(
@@ -61,6 +69,22 @@ fun ProfileOverlayHost(
             var current by remember(uiState.currentWeightText) { mutableStateOf(uiState.currentWeightText) }
             var goal by remember(uiState.goalWeightText) { mutableStateOf(uiState.goalWeightText) }
             var height by remember(uiState.heightText) { mutableStateOf(uiState.heightText) }
+
+            val trimmedName = name.trim()
+            val trimmedCurrent = current.trim()
+            val trimmedGoal = goal.trim()
+            val trimmedHeight = height.trim()
+
+            val currentValid = trimmedCurrent.replace(',', '.').toFloatOrNull()?.let { it > 0f } == true
+            val goalValid = trimmedGoal.replace(',', '.').toFloatOrNull()?.let { it > 0f } == true
+            val heightValid = trimmedHeight.replace(',', '.').toFloatOrNull()?.let { it > 0f } == true
+            val isFormValid = trimmedName.isNotBlank() && currentValid && goalValid && heightValid
+
+            val validationError = when {
+                trimmedName.isBlank() -> "Ad soyad boş bırakılamaz."
+                !currentValid || !goalValid || !heightValid -> "Kilo ve boy için geçerli pozitif sayı gir."
+                else -> null
+            }
 
             ModalBottomSheet(
                 onDismissRequest = onDismiss,
@@ -83,12 +107,16 @@ fun ProfileOverlayHost(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Ad Soyad") },
+                        singleLine = true,
+                        isError = trimmedName.isBlank(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = current,
                         onValueChange = { current = it },
                         label = { Text("Mevcut kilo") },
+                        singleLine = true,
+                        isError = !currentValid,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -96,6 +124,8 @@ fun ProfileOverlayHost(
                         value = goal,
                         onValueChange = { goal = it },
                         label = { Text("Hedef kilo") },
+                        singleLine = true,
+                        isError = !goalValid,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -103,14 +133,26 @@ fun ProfileOverlayHost(
                         value = height,
                         onValueChange = { height = it },
                         label = { Text("Boy") },
+                        singleLine = true,
+                        isError = !heightValid,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    if (validationError != null) {
+                        Text(
+                            text = validationError,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CoreCalmColors.Error
+                        )
+                    }
+
                     Button(
                         onClick = {
-                            onSaveProfile(name.trim(), current.trim(), goal.trim(), height.trim())
+                            onSaveProfile(trimmedName, trimmedCurrent, trimmedGoal, trimmedHeight)
                             onDismiss()
                         },
+                        enabled = isFormValid,
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = CoreCalmColors.Accent)
                     ) {
@@ -123,10 +165,34 @@ fun ProfileOverlayHost(
 
         ProfileOverlay.ChangePlan -> {
             val plans = listOf(
-                Triple("28 Günde Sıkı Karın", "Başlangıç • Haftada 5 gün", "5/28 gün" to (5f / 28f)),
-                Triple("Duvar Pilatesi Temel", "Tüm seviyeler • Haftada 4 gün", "2/21 gün" to (2f / 21f)),
-                Triple("Duruş ve Esneklik", "Rahatlatıcı • Haftada 3 gün", "1/14 gün" to (1f / 14f))
+                PlanOption(
+                    title = "28 Günde Sıkı Karın",
+                    subtitle = "Başlangıç • Haftada 5 gün",
+                    progressText = "5/28 gün",
+                    fraction = 5f / 28f,
+                    legacyProgressTokens = setOf("5/28 days", "5/28 gün")
+                ),
+                PlanOption(
+                    title = "Duvar Pilatesi Temel",
+                    subtitle = "Tüm seviyeler • Haftada 4 gün",
+                    progressText = "2/21 gün",
+                    fraction = 2f / 21f,
+                    legacyProgressTokens = setOf("2/21 days", "2/21 gün")
+                ),
+                PlanOption(
+                    title = "Duruş ve Esneklik",
+                    subtitle = "Rahatlatıcı • Haftada 3 gün",
+                    progressText = "1/14 gün",
+                    fraction = 1f / 14f,
+                    legacyProgressTokens = setOf("1/14 days", "1/14 gün")
+                )
             )
+
+            val matchedByTitle = plans.firstOrNull { it.title == uiState.activePlanTitle }
+            val effectiveSelectedTitle = matchedByTitle?.title
+                ?: plans.firstOrNull { uiState.planProgressText in it.legacyProgressTokens }?.title
+                ?: plans.first().title
+
             ModalBottomSheet(
                 onDismissRequest = onDismiss,
                 containerColor = CoreCalmColors.SurfaceElevated
@@ -143,13 +209,13 @@ fun ProfileOverlayHost(
                         fontWeight = FontWeight.Bold,
                         color = CoreCalmColors.TextPrimary
                     )
-                    plans.forEach { (title, subtitle, progress) ->
-                        val selected = uiState.activePlanTitle == title
+                    plans.forEach { plan ->
+                        val selected = effectiveSelectedTitle == plan.title
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    onSelectPlan(title, subtitle, progress.first, progress.second)
+                                    onSelectPlan(plan.title, plan.subtitle, plan.progressText, plan.fraction)
                                     onDismiss()
                                 }
                                 .padding(vertical = CoreCalmSpacing.xs),
@@ -157,8 +223,8 @@ fun ProfileOverlayHost(
                         ) {
                             RadioButton(selected = selected, onClick = null)
                             Column(modifier = Modifier.padding(start = CoreCalmSpacing.xs)) {
-                                Text(title, fontWeight = FontWeight.SemiBold, color = CoreCalmColors.TextPrimary)
-                                Text(subtitle, color = CoreCalmColors.TextSecondary)
+                                Text(plan.title, fontWeight = FontWeight.SemiBold, color = CoreCalmColors.TextPrimary)
+                                Text(plan.subtitle, color = CoreCalmColors.TextSecondary)
                             }
                         }
                     }
